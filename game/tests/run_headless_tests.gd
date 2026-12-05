@@ -1,0 +1,318 @@
+extends SceneTree
+
+var _ran: bool = false
+var _passed: int = 0
+var _failed: int = 0
+
+
+func _assert_true(cond: bool, msg: String) -> bool:
+	if not cond:
+		printerr("  [FAIL] " + msg)
+		return false
+	return true
+
+
+func _assert_eq(actual: Variant, expected: Variant, msg: String) -> bool:
+	if actual != expected:
+		printerr("  [FAIL] %s (actual=%s, expected=%s)" % [msg, str(actual), str(expected)])
+		return false
+	return true
+
+
+func _new_empty_inv(slot_count: int = 12) -> Inv:
+	var inv := Inv.new()
+	var slots: Array[InvSlot] = []
+	for _i in slot_count:
+		slots.append(InvSlot.new())
+	inv.slots = slots
+	return inv
+
+
+func _run_case(name: String, callable_fn: Callable) -> void:
+	var ok: bool = bool(callable_fn.call())
+	if ok:
+		_passed += 1
+		print("[PASS] " + name)
+	else:
+		_failed += 1
+		printerr("[FAIL] " + name)
+
+
+func _process(_delta: float) -> bool:
+	if _ran:
+		return false
+	_ran = true
+
+	print("=== Godot Headless Regression Suite ===")
+	_run_case("test_dataloader_configs_and_types", _test_dataloader_configs_and_types)
+	_run_case("test_inventory_transactional_remove_defect1", _test_inventory_transactional_remove_defect1)
+	_run_case("test_inventory_stackable_and_full_protection_defect2", _test_inventory_stackable_and_full_protection_defect2)
+	_run_case("test_inv_ui_slot_hides_count_at_one_defect4", _test_inv_ui_slot_hides_count_at_one_defect4)
+	_run_case("test_quest_completion_handles_overshoot_defect5", _test_quest_completion_handles_overshoot_defect5)
+	_run_case("test_full_papermaking_chain_and_signals", _test_full_papermaking_chain_and_signals)
+	_run_case("test_workstation_inventory_full_refunds_input", _test_workstation_inventory_full_refunds_input)
+
+	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
+	quit(0 if _failed == 0 else 1)
+	return true
+
+
+func _test_dataloader_configs_and_types() -> bool:
+	var loader := root.get_node_or_null("DataLoader")
+	if not _assert_true(loader != null and loader.is_loaded(), "DataLoader loaded"):
+		return false
+	if not _assert_eq(loader.get_all_material_ids().size(), 8, "8 materials"):
+		return false
+	if not _assert_eq(loader.get_all_process_ids().size(), 5, "5 processes"):
+		return false
+	if not _assert_eq(loader.get_all_gatherable_ids().size(), 2, "2 gatherables"):
+		return false
+
+	var mat: Dictionary = loader.get_material("bamboo")
+	if not _assert_eq(typeof(mat.get("max_stack")), TYPE_INT, "max_stack cast to int"):
+		return false
+	if not _assert_eq(typeof(mat.get("initial_count")), TYPE_INT, "initial_count cast to int"):
+		return false
+
+	var proc: Dictionary = loader.get_process("proc_extract_fiber")
+	if not _assert_eq(typeof(proc.get("input_count")), TYPE_INT, "input_count cast to int"):
+		return false
+	if not _assert_eq(typeof(proc.get("duration_sec")), TYPE_FLOAT, "duration_sec cast to float"):
+		return false
+
+	var gath: Dictionary = loader.get_gatherable("gath_bamboo")
+	if not _assert_eq(typeof(gath.get("hits_required")), TYPE_INT, "hits_required cast to int"):
+		return false
+
+	for mid in loader.get_all_material_ids():
+		var res: InvItem = loader.get_material_resource(mid)
+		if not _assert_true(res != null, "valid InvItem for %s" % mid):
+			return false
+	return true
+
+
+func _test_inventory_transactional_remove_defect1() -> bool:
+	var loader := root.get_node_or_null("DataLoader")
+	var bamboo_res: InvItem = loader.get_material_resource("mat_bamboo")
+	var inv := _new_empty_inv(4)
+
+	if not _assert_true(inv.insert(bamboo_res, 2), "insert 2 bamboo"):
+		return false
+	if not _assert_eq(inv.remove_item("mat_bamboo", 5), false, "remove 5 from 2 must fail"):
+		return false
+	if not _assert_eq(inv.get_item_count("mat_bamboo"), 2, "failed remove must preserve all 2 bamboo"):
+		return false
+	if not _assert_eq(inv.remove_item("bamboo", 2), true, "remove exact 2 bamboo via legacy key"):
+		return false
+	if not _assert_eq(inv.get_item_count("mat_bamboo"), 0, "count now 0"):
+		return false
+	return true
+
+
+func _test_inventory_stackable_and_full_protection_defect2() -> bool:
+	var unique_item := InvItem.new()
+	unique_item.name = "UniqueTool"
+	unique_item.item_name = "unique_tool"
+	unique_item.stackable = false
+	unique_item.max_stack = 1
+
+	var inv := _new_empty_inv(2)
+	if not _assert_true(inv.insert(unique_item, 1), "slot 0 takes 1 non-stackable"):
+		return false
+	if not _assert_true(inv.insert(unique_item, 1), "slot 1 takes 1 non-stackable"):
+		return false
+	if not _assert_eq(inv.slots[0].amount, 1, "slot 0 amount stays 1"):
+		return false
+	if not _assert_eq(inv.slots[1].amount, 1, "slot 1 amount stays 1"):
+		return false
+	if not _assert_eq(inv.insert(unique_item, 1), false, "full inventory rejects 3rd item"):
+		return false
+
+	var stack_item := InvItem.new()
+	stack_item.name = "SmallStack"
+	stack_item.item_name = "small_stack"
+	stack_item.stackable = true
+	stack_item.max_stack = 2
+	var inv2 := _new_empty_inv(1)
+	if not _assert_eq(inv2.insert(stack_item, 3), false, "transactional insert rejects overflow of 3 into cap 2"):
+		return false
+	if not _assert_eq(inv2.get_item_count("small_stack"), 0, "rejected batch insert leaves 0 items"):
+		return false
+	return true
+
+
+func _test_inv_ui_slot_hides_count_at_one_defect4() -> bool:
+	var loader := root.get_node_or_null("DataLoader")
+	var bamboo_res: InvItem = loader.get_material_resource("mat_bamboo")
+	var slot_scene := load("res://inventory/inv_ui_slot.tscn") as PackedScene
+	var slot_ui := slot_scene.instantiate()
+	root.add_child(slot_ui)
+
+	var slot := InvSlot.new(bamboo_res, 2)
+	slot_ui.update(slot)
+	var ok := _assert_true(slot_ui.amount_text.visible, "amount_text visible at 2")
+	slot.amount = 1
+	slot_ui.update(slot)
+	ok = ok and _assert_true(not slot_ui.amount_text.visible, "amount_text hidden when amount drops to 1")
+
+	slot_ui.queue_free()
+	return ok
+
+
+func _test_quest_completion_handles_overshoot_defect5() -> bool:
+	var quest_scene := load("res://scence/npc_quest.tscn") as PackedScene
+	var quest_ui := quest_scene.instantiate()
+	root.add_child(quest_ui)
+
+	quest_ui.quest1_active = true
+	quest_ui._on_player_stick_collected()
+	quest_ui._on_player_stick_collected()
+	var ok := _assert_eq(quest_ui.quest1_completed, false, "not completed at 2 sticks")
+	quest_ui._on_player_stick_collected()
+	ok = ok and _assert_eq(quest_ui.quest1_completed, true, "completed at 3 sticks")
+	ok = ok and _assert_eq(quest_ui.quest1_active, false, "quest1_active deactivated")
+	quest_ui._on_player_stick_collected()
+	ok = ok and _assert_eq(quest_ui.stick, 3, "extra collect after completion ignored")
+
+	quest_ui.queue_free()
+	return ok
+
+
+func _test_full_papermaking_chain_and_signals() -> bool:
+	var world_scene := load("res://scence/world.tscn") as PackedScene
+	var world := world_scene.instantiate()
+	root.add_child(world)
+
+	var player := world.get_node_or_null("player")
+	if not _assert_true(player != null, "player exists in world"):
+		world.queue_free()
+		return false
+
+	player.inv = _new_empty_inv(12)
+
+	var collected_events: Array = []
+	player.item_collected.connect(func(item_id: String, amt: int): collected_events.append([item_id, amt]))
+
+	var failed_events: Array = []
+	var flash := world.get_node_or_null("flash") as Workstation
+	if not _assert_true(flash != null, "flash workstation exists"):
+		world.queue_free()
+		return false
+	flash.process_failed.connect(func(pid: String, reason: String): failed_events.append([pid, reason]))
+
+	# Negative check: insufficient materials before chopping bamboo
+	if not _assert_eq(flash.try_interact(player), false, "flash fails with 0 bamboo"):
+		world.queue_free()
+		return false
+	if not _assert_true(failed_events.size() == 1 and failed_events[0][1] == "insufficient_materials", "insufficient_materials emitted"):
+		world.queue_free()
+		return false
+
+	# Chop 5 bamboo nodes (3 hits each = 15 hits)
+	var damage_box := Area2D.new()
+	damage_box.name = "damageBox"
+	world.add_child(damage_box)
+
+	for b_name in ["bamboo", "bamboo2", "bamboo3", "bamboo4", "bamboo5"]:
+		var b_node := world.get_node_or_null(b_name)
+		if not _assert_true(b_node != null, "bamboo node %s exists" % b_name):
+			world.queue_free()
+			return false
+		for _hit in 3:
+			b_node._on_damage_area_entered(damage_box)
+
+	if not _assert_eq(player.inv.get_item_count("mat_bamboo"), 5, "5 bamboo collected after 15 hits"):
+		world.queue_free()
+		return false
+
+	# Run all 5 stations end-to-end
+	var chain := [
+		["flash", "proc_extract_fiber", "mat_fiber"],
+		["Furnace", "proc_cook_paste", "mat_paste"],
+		["pot", "proc_wash_pulp", "mat_white"],
+		["stir", "proc_stir_pulp", "mat_stirable"],
+		["pole", "proc_dry_paper", "mat_paper"],
+	]
+	for step in chain:
+		var station := world.get_node_or_null(step[0]) as Workstation
+		if not _assert_true(station != null, "station %s exists" % step[0]):
+			world.queue_free()
+			return false
+		var step_failed: Array = []
+		var step_completed: Array = []
+		station.process_failed.connect(func(_pid: String, reason: String): step_failed.append(reason))
+		station.process_completed.connect(func(_pid: String, out_id: String, out_cnt: int): step_completed.append([out_id, out_cnt]))
+
+		if not _assert_eq(station.try_interact(player), true, "%s starts working" % step[0]):
+			world.queue_free()
+			return false
+		if not _assert_eq(station.current_state, Workstation.State.WORKING, "%s state is WORKING" % step[0]):
+			world.queue_free()
+			return false
+		if not _assert_eq(station.try_interact(player), false, "%s blocks duplicate interaction while WORKING" % step[0]):
+			world.queue_free()
+			return false
+		if not _assert_true(step_failed.size() == 1 and step_failed[0] == "busy", "%s emitted busy reason" % step[0]):
+			world.queue_free()
+			return false
+		if not _assert_eq(station.complete_immediately_for_test(), true, "%s completes" % step[0]):
+			world.queue_free()
+			return false
+		if not _assert_eq(station.current_state, Workstation.State.IDLE, "%s returns to IDLE" % step[0]):
+			world.queue_free()
+			return false
+		if not _assert_true(step_completed.size() == 1 and step_completed[0][0] == step[2], "%s completed output %s" % [step[0], step[2]]):
+			world.queue_free()
+			return false
+
+	# Verify Defect #3 fix: Furnace emitted mat_paste via player.collect()
+	var paste_emitted := false
+	for ev in collected_events:
+		if ev[0] == "mat_paste" and ev[1] == 1:
+			paste_emitted = true
+			break
+	if not _assert_true(paste_emitted, "Furnace emitted player.item_collected for mat_paste"):
+		world.queue_free()
+		return false
+
+	# Verify final inventory: 1 paper, 0 leftovers
+	if not _assert_eq(player.inv.get_item_count("mat_paper"), 1, "1 paper crafted"):
+		world.queue_free()
+		return false
+	for leftover in ["mat_bamboo", "mat_fiber", "mat_paste", "mat_white", "mat_stirable"]:
+		if not _assert_eq(player.inv.get_item_count(leftover), 0, "0 leftover %s" % leftover):
+			world.queue_free()
+			return false
+
+	world.queue_free()
+	return true
+
+
+func _test_workstation_inventory_full_refunds_input() -> bool:
+	var loader := root.get_node_or_null("DataLoader")
+	var fiber_res: InvItem = loader.get_material_resource("mat_fiber")
+	var apple_res: InvItem = loader.get_material_resource("mat_apple")
+
+	var world_scene := load("res://scence/world.tscn") as PackedScene
+	var world := world_scene.instantiate()
+	root.add_child(world)
+
+	var player := world.get_node_or_null("player")
+	var full_inv := _new_empty_inv(2)
+	full_inv.insert(fiber_res, 2)
+	full_inv.insert(apple_res, 1)
+	player.inv = full_inv
+
+	var furnace := world.get_node_or_null("Furnace") as Workstation
+	var failed_reasons: Array = []
+	furnace.process_failed.connect(func(_pid: String, reason: String): failed_reasons.append(reason))
+
+	var ok := _assert_eq(furnace.try_interact(player), true, "furnace consumes 1 fiber (1 remains in slot 0)")
+	ok = ok and _assert_eq(player.inv.get_item_count("mat_fiber"), 1, "1 fiber left during burn")
+	ok = ok and _assert_eq(furnace.complete_immediately_for_test(), false, "completion fails when inventory full")
+	ok = ok and _assert_true(failed_reasons.has("inventory_full"), "emits inventory_full")
+	ok = ok and _assert_eq(player.inv.get_item_count("mat_fiber"), 2, "consumed fiber refunded back to 2")
+	ok = ok and _assert_eq(player.inv.get_item_count("mat_paste"), 0, "no paste created")
+
+	world.queue_free()
+	return ok
