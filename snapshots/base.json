@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "summary_counts": {
+    "materials": 8,
+    "processes": 5,
+    "gatherables": 2,
+    "products": 1
+  },
+  "processes": {
+    "proc_extract_fiber": {
+      "duration_sec": 1.5,
+      "input_material_id": "mat_bamboo",
+      "input_count": 5,
+      "output_material_id": "mat_fiber",
+      "output_count": 1,
+      "interact_radius": 24.0
+    },
+    "proc_cook_paste": {
+      "duration_sec": 5.0,
+      "input_material_id": "mat_fiber",
+      "input_count": 1,
+      "output_material_id": "mat_paste",
+      "output_count": 1,
+      "interact_radius": 32.0
+    },
+    "proc_wash_pulp": {
+      "duration_sec": 5.0,
+      "input_material_id": "mat_paste",
+      "input_count": 1,
+      "output_material_id": "mat_white",
+      "output_count": 1,
+      "interact_radius": 25.0
+    },
+    "proc_stir_pulp": {
+      "duration_sec": 2.0,
+      "input_material_id": "mat_white",
+      "input_count": 1,
+      "output_material_id": "mat_stirable",
+      "output_count": 1,
+      "interact_radius": 32.0
+    },
+    "proc_dry_paper": {
+      "duration_sec": 5.0,
+      "input_material_id": "mat_stirable",
+      "input_count": 1,
+      "output_material_id": "mat_paper",
+      "output_count": 1,
+      "interact_radius": 40.0
+    }
+  },
+  "gatherables": {
+    "gath_bamboo": {
+      "hits_required": 3,
+      "respawn_sec": 0.0,
+      "drop_material_id": "mat_bamboo",
+      "drop_count": 1
+    },
+    "gath_apple_tree": {
+      "hits_required": 1,
+      "respawn_sec": 3.0,
+      "drop_material_id": "mat_apple",
+      "drop_count": 1
+    }
+  },
+  "product_chains": {
+    "mat_paper": {
+      "display_name": "手工纸",
+      "target_qty": 1,
+      "total_process_steps": 5,
+      "total_craft_duration_sec": 18.5,
+      "raw_materials": {
+        "mat_bamboo": 5
+      },
+      "total_gather_actions": 5,
+      "total_gather_hits": 15,
+      "bottleneck_processes": [
+        "proc_cook_paste",
+        "proc_wash_pulp",
+        "proc_dry_paper"
+      ],
+      "bottleneck_share_pct": 27.03,
+      "stages": [
+        {
+          "process_id": "proc_extract_fiber",
+          "display_name": "浸水取纤",
+          "runs": 1,
+          "duration_sec": 1.5,
+          "input_material_id": "mat_bamboo",
+          "input_qty": 5,
+          "output_material_id": "mat_fiber",
+          "output_qty": 1
+        },
+        {
+          "process_id": "proc_cook_paste",
+          "display_name": "熔炉蒸煮",
+          "runs": 1,
+          "duration_sec": 5.0,
+          "input_material_id": "mat_fiber",
+          "input_qty": 1,
+          "output_material_id": "mat_paste",
+          "output_qty": 1
+        },
+        {
+          "process_id": "proc_wash_pulp",
+          "display_name": "水盆漂洗",
+          "runs": 1,
+          "duration_sec": 5.0,
+          "input_material_id": "mat_paste",
+          "input_qty": 1,
+          "output_material_id": "mat_white",
+          "output_qty": 1
+        },
+        {
+          "process_id": "proc_stir_pulp",
+          "display_name": "抄纸搅拌",
+          "runs": 1,
+          "duration_sec": 2.0,
+          "input_material_id": "mat_white",
+          "input_qty": 1,
+          "output_material_id": "mat_stirable",
+          "output_qty": 1
+        },
+        {
+          "process_id": "proc_dry_paper",
+          "display_name": "晾晒成纸",
+          "runs": 1,
+          "duration_sec": 5.0,
+          "input_material_id": "mat_stirable",
+          "input_qty": 1,
+          "output_material_id": "mat_paper",
+          "output_qty": 1
+        }
+      ]
+    }
+  }
+}

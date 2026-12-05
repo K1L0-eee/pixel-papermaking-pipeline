@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "order": [
+    "mat_bamboo",
+    "mat_fiber",
+    "mat_paste",
+    "mat_white",
+    "mat_stirable",
+    "mat_paper",
+    "mat_stick",
+    "mat_apple"
+  ],
+  "items": {
+    "mat_bamboo": {
+      "id": "mat_bamboo",
+      "display_name": "竹子",
+      "category": "raw",
+      "icon_path": "res://art/environment/bamboo_pick.png",
+      "tres_path": "res://inventory/items/bamboo.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "bamboo"
+    },
+    "mat_fiber": {
+      "id": "mat_fiber",
+      "display_name": "竹纤维",
+      "category": "intermediate",
+      "icon_path": "res://art/environment/fiber.png",
+      "tres_path": "res://inventory/items/fiber.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "fiber"
+    },
+    "mat_paste": {
+      "id": "mat_paste",
+      "display_name": "竹浆糊",
+      "category": "intermediate",
+      "icon_path": "res://art/environment/paste.png",
+      "tres_path": "res://inventory/items/paste.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "paste"
+    },
+    "mat_white": {
+      "id": "mat_white",
+      "display_name": "漂洗浆",
+      "category": "intermediate",
+      "icon_path": "res://art/environment/white.png",
+      "tres_path": "res://inventory/items/white.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "white"
+    },
+    "mat_stirable": {
+      "id": "mat_stirable",
+      "display_name": "湿纸浆",
+      "category": "intermediate",
+      "icon_path": "res://art/environment/stirable.png",
+      "tres_path": "res://inventory/items/stirable.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "stirable"
+    },
+    "mat_paper": {
+      "id": "mat_paper",
+      "display_name": "手工纸",
+      "category": "product",
+      "icon_path": "res://art/last/paper.png",
+      "tres_path": "res://inventory/items/paper.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "paper"
+    },
+    "mat_stick": {
+      "id": "mat_stick",
+      "display_name": "木棍",
+      "category": "quest_item",
+      "icon_path": "res://art/environment/stick-icon.png",
+      "tres_path": "res://inventory/items/stick.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "stick"
+    },
+    "mat_apple": {
+      "id": "mat_apple",
+      "display_name": "苹果",
+      "category": "consumable",
+      "icon_path": "res://art/environment/apple-icon.png",
+      "tres_path": "res://inventory/items/apple.tres",
+      "stackable": true,
+      "max_stack": 99,
+      "initial_count": 0,
+      "legacy_key": "apple"
+    }
+  }
+}

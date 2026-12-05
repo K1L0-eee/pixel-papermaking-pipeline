@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "order": [
+    "gath_bamboo",
+    "gath_apple_tree"
+  ],
+  "items": {
+    "gath_bamboo": {
+      "id": "gath_bamboo",
+      "display_name": "竹子",
+      "trigger_mode": "attack",
+      "hits_required": 3,
+      "respawn_sec": 0.0,
+      "drop_material_id": "mat_bamboo",
+      "drop_count": 1
+    },
+    "gath_apple_tree": {
+      "id": "gath_apple_tree",
+      "display_name": "苹果树",
+      "trigger_mode": "interact",
+      "hits_required": 1,
+      "respawn_sec": 3.0,
+      "drop_material_id": "mat_apple",
+      "drop_count": 1
+    }
+  }
+}

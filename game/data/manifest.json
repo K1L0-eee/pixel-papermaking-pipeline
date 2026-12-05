@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "counts": {
+    "materials": 8,
+    "processes": 5,
+    "gatherables": 2
+  },
+  "source_sha256": {
+    "materials.csv": "ba430720843d5f3465b3fabba528cb7be3bc581c89e3acb6cbef25670681d597",
+    "processes.csv": "a6a0291d945245672855fd80afb40eeba8e5ac7f1b293ba4bd580eaefe5185a5",
+    "gatherables.csv": "f0fde54e2ad8f067f1a21762de406fea2541b1849994dbd8d399aea6ddafedcf"
+  }
+}

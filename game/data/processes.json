@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "order": [
+    "proc_extract_fiber",
+    "proc_cook_paste",
+    "proc_wash_pulp",
+    "proc_stir_pulp",
+    "proc_dry_paper"
+  ],
+  "items": {
+    "proc_extract_fiber": {
+      "id": "proc_extract_fiber",
+      "display_name": "浸水取纤",
+      "station_type": "flash",
+      "input_material_id": "mat_bamboo",
+      "input_count": 5,
+      "output_material_id": "mat_fiber",
+      "output_count": 1,
+      "duration_sec": 1.5,
+      "interact_radius": 24.0,
+      "prev_process_id": "",
+      "work_anim": "exchange",
+      "idle_anim": "idle",
+      "consume_station": false
+    },
+    "proc_cook_paste": {
+      "id": "proc_cook_paste",
+      "display_name": "熔炉蒸煮",
+      "station_type": "furnace",
+      "input_material_id": "mat_fiber",
+      "input_count": 1,
+      "output_material_id": "mat_paste",
+      "output_count": 1,
+      "duration_sec": 5.0,
+      "interact_radius": 32.0,
+      "prev_process_id": "proc_extract_fiber",
+      "work_anim": "burn",
+      "idle_anim": "idle",
+      "consume_station": false
+    },
+    "proc_wash_pulp": {
+      "id": "proc_wash_pulp",
+      "display_name": "水盆漂洗",
+      "station_type": "pot",
+      "input_material_id": "mat_paste",
+      "input_count": 1,
+      "output_material_id": "mat_white",
+      "output_count": 1,
+      "duration_sec": 5.0,
+      "interact_radius": 25.0,
+      "prev_process_id": "proc_cook_paste",
+      "work_anim": "washing",
+      "idle_anim": "idle",
+      "consume_station": false
+    },
+    "proc_stir_pulp": {
+      "id": "proc_stir_pulp",
+      "display_name": "抄纸搅拌",
+      "station_type": "stir",
+      "input_material_id": "mat_white",
+      "input_count": 1,
+      "output_material_id": "mat_stirable",
+      "output_count": 1,
+      "duration_sec": 2.0,
+      "interact_radius": 32.0,
+      "prev_process_id": "proc_wash_pulp",
+      "work_anim": "idle",
+      "idle_anim": "idle",
+      "consume_station": false
+    },
+    "proc_dry_paper": {
+      "id": "proc_dry_paper",
+      "display_name": "晾晒成纸",
+      "station_type": "pole",
+      "input_material_id": "mat_stirable",
+      "input_count": 1,
+      "output_material_id": "mat_paper",
+      "output_count": 1,
+      "duration_sec": 5.0,
+      "interact_radius": 40.0,
+      "prev_process_id": "proc_stir_pulp",
+      "work_anim": "working",
+      "idle_anim": "idle",
+      "consume_station": false
+    }
+  }
+}
