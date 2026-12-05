@@ -1,0 +1,124 @@
+[gd_scene load_steps=3 format=3 uid="uid://bau5yh6meccdx"]
+
+[ext_resource type="Script" uid="uid://bmpxrjp7ctbha" path="res://scence/npc_quest.gd" id="1_4fd80"]
+[ext_resource type="Texture2D" uid="uid://c0sc7u1yssld0" path="res://art/inventory_art/inventory-slot.png" id="1_d7k58"]
+
+[node name="npc_quest" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_4fd80")
+
+[node name="quest1_ui" type="NinePatchRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -31.0
+offset_top = -54.0
+offset_right = 32.0
+offset_bottom = -21.0
+texture = ExtResource("1_d7k58")
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Name" type="RichTextLabel" parent="quest1_ui"]
+layout_mode = 0
+offset_left = 1.0
+offset_right = 103.0
+offset_bottom = 26.0
+scale = Vector2(0.5, 0.5)
+text = "工人任务："
+
+[node name="Text" type="RichTextLabel" parent="quest1_ui"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 10.0
+offset_right = 139.0
+offset_bottom = 65.0
+scale = Vector2(0.4, 0.4)
+text = "帮我捡三个木棍可以吗？"
+
+[node name="yesButton1" type="Button" parent="quest1_ui"]
+modulate = Color(0.335085, 0.990226, 0.366608, 1)
+layout_mode = 0
+offset_left = 26.0
+offset_top = 18.0
+offset_right = 60.0
+offset_bottom = 49.0
+scale = Vector2(0.4, 0.4)
+text = "yes"
+
+[node name="noButton1" type="Button" parent="quest1_ui"]
+modulate = Color(1, 0, 0, 1)
+layout_mode = 0
+offset_left = 43.0
+offset_top = 18.0
+offset_right = 78.0
+offset_bottom = 49.0
+scale = Vector2(0.4, 0.4)
+text = "no"
+
+[node name="no_quest" type="NinePatchRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -31.0
+offset_top = -54.0
+offset_right = 32.0
+offset_bottom = -21.0
+texture = ExtResource("1_d7k58")
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Name" type="RichTextLabel" parent="no_quest"]
+layout_mode = 0
+offset_left = 1.0
+offset_right = 103.0
+offset_bottom = 26.0
+scale = Vector2(0.5, 0.5)
+text = "工人任务："
+
+[node name="Text" type="RichTextLabel" parent="no_quest"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 10.0
+offset_right = 139.0
+offset_bottom = 65.0
+scale = Vector2(0.4, 0.4)
+text = "现在还没有任务，过会儿再来吧"
+
+[node name="finished_quest" type="NinePatchRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -31.0
+offset_top = -54.0
+offset_right = 32.0
+offset_bottom = -21.0
+texture = ExtResource("1_d7k58")
+patch_margin_left = 3
+patch_margin_top = 3
+patch_margin_right = 3
+patch_margin_bottom = 3
+
+[node name="Name" type="RichTextLabel" parent="finished_quest"]
+layout_mode = 0
+offset_left = 1.0
+offset_right = 103.0
+offset_bottom = 26.0
+scale = Vector2(0.5, 0.5)
+text = "工人："
+
+[node name="Text" type="RichTextLabel" parent="finished_quest"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 10.0
+offset_right = 139.0
+offset_bottom = 65.0
+scale = Vector2(0.4, 0.4)
+text = "你做的太棒了！"
+
+[connection signal="pressed" from="quest1_ui/yesButton1" to="." method="_on_yes_button_1_pressed"]
+[connection signal="pressed" from="quest1_ui/noButton1" to="." method="_on_no_button_1_pressed"]

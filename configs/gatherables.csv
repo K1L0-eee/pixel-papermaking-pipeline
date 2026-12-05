@@ -1,0 +1,3 @@
+id,display_name,trigger_mode,hits_required,respawn_sec,drop_material_id,drop_count
+gath_bamboo,竹子,attack,3,0.0,mat_bamboo,1
+gath_apple_tree,苹果树,interact,1,3.0,mat_apple,1

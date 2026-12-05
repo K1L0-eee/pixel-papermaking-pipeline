@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://djhlwdy5r0j0k"]
+
+[ext_resource type="Texture2D" uid="uid://bu4hstwyb1s5d" path="res://art/last/paper.png" id="1_dllp1"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_2yswv"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_dllp1")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 0.0
+}]
+
+[node name="paper" type="Area2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_2yswv")
+animation = &"idle"

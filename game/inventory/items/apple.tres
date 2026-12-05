@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="InvItem" load_steps=3 format=3 uid="uid://cdj8f5lf1la6i"]
+
+[ext_resource type="Script" uid="uid://px53lou8jk5h" path="res://inventory/inventory_item.gd" id="1_xcru2"]
+[ext_resource type="Texture2D" uid="uid://chi767np4clsx" path="res://art/environment/apple-icon.png" id="2_g365b"]
+
+[resource]
+script = ExtResource("1_xcru2")
+name = "apple"
+texture = ExtResource("2_g365b")
+item_name = "apple"
+stackable = true

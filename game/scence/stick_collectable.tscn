@@ -1,0 +1,29 @@
+[gd_scene load_steps=6 format=3 uid="uid://corf2dvkclhiv"]
+
+[ext_resource type="Script" uid="uid://dfto5nvbo1iit" path="res://stick_collectable.gd" id="1_fqw6y"]
+[ext_resource type="Texture2D" uid="uid://b6d4nhcbrxd4s" path="res://art/environment/stick-icon.png" id="2_14pk3"]
+[ext_resource type="Resource" uid="uid://cdl21rbewp7ls" path="res://inventory/items/stick.tres" id="2_fxn68"]
+[ext_resource type="AudioStream" uid="uid://c6hss2q0kctv3" path="res://src/ui/物品拾取音效_爱给网_aigei_com.mp3" id="4_8dxuu"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_56vjd"]
+radius = 18.0
+
+[node name="stick_collectable" type="StaticBody2D"]
+script = ExtResource("1_fqw6y")
+item = ExtResource("2_fxn68")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(2.38419e-07, 0)
+scale = Vector2(1.4375, 1.5)
+texture = ExtResource("2_14pk3")
+
+[node name="interactable_area" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="interactable_area"]
+shape = SubResource("CircleShape2D_56vjd")
+
+[node name="pick" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_8dxuu")
+volume_db = 24.0
+
+[connection signal="body_entered" from="interactable_area" to="." method="_on_interactable_area_body_entered"]

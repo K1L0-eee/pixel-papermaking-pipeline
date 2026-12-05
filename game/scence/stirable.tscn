@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://blyf8mgv1esuk"]
+
+[ext_resource type="Texture2D" uid="uid://cw6iunvpe7y5k" path="res://art/environment/stirable.png" id="1_ac75s"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jcg7i"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ac75s")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="stirable" type="Area2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_jcg7i")
+animation = &"idle"

@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://cc5hrdgkft5oi"]
+
+[ext_resource type="Texture2D" uid="uid://bewc1yonwllmw" path="res://art/environment/fiber.png" id="1_ia5oe"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ajmoy"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ia5oe")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="fiber" type="Area2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_ajmoy")
+animation = &"idle"

@@ -1,0 +1,6 @@
+id,display_name,station_type,input_material_id,input_count,output_material_id,output_count,duration_sec,interact_radius,prev_process_id,work_anim,idle_anim,consume_station
+proc_extract_fiber,浸水取纤,flash,mat_bamboo,5,mat_fiber,1,1.5,24.0,,exchange,idle,false
+proc_cook_paste,熔炉蒸煮,furnace,mat_fiber,1,mat_paste,1,5.0,32.0,proc_extract_fiber,burn,idle,false
+proc_wash_pulp,水盆漂洗,pot,mat_paste,1,mat_white,1,5.0,25.0,proc_cook_paste,washing,idle,false
+proc_stir_pulp,抄纸搅拌,stir,mat_white,1,mat_stirable,1,2.0,32.0,proc_wash_pulp,idle,idle,false
+proc_dry_paper,晾晒成纸,pole,mat_stirable,1,mat_paper,1,5.0,40.0,proc_stir_pulp,working,idle,false

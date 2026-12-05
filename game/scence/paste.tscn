@@ -1,0 +1,20 @@
+[gd_scene load_steps=3 format=3 uid="uid://dainl3jqu7pma"]
+
+[ext_resource type="Texture2D" uid="uid://donvvqeykx5fc" path="res://art/environment/paste.png" id="1_fgm8b"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_oopg7"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_fgm8b")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="paste" type="Area2D"]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_oopg7")
+animation = &"idle"

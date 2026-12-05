@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3 uid="uid://csaotmfi3ku5x"]
+
+[ext_resource type="Texture2D" uid="uid://bg1gbmi6srp6a" path="res://art/environment/furnace_burn.png" id="1_k4ut6"]
+[ext_resource type="Script" uid="uid://csfs6xsd1ivrg" path="res://scence/furnace.gd" id="1_xbmc8"]
+[ext_resource type="Texture2D" uid="uid://bsp4ki3b82sfk" path="res://art/environment/furnace.png" id="2_uk8nu"]
+[ext_resource type="Resource" uid="uid://b4rcfct0q8qhw" path="res://inventory/items/paste.tres" id="2_vkdj8"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_57dqx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_k4ut6")
+}],
+"loop": false,
+"name": &"burn",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_uk8nu")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 0.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_o7ipp"]
+radius = 32.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_fxyv7"]
+radius = 9.0
+height = 24.0
+
+[node name="Furnace" type="Node2D"]
+script = ExtResource("1_xbmc8")
+paste_item = ExtResource("2_vkdj8")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_57dqx")
+animation = &"burn"
+
+[node name="InteractArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea"]
+shape = SubResource("CircleShape2D_o7ipp")
+
+[node name="Collision" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision"]
+position = Vector2(0, 8)
+shape = SubResource("CapsuleShape2D_fxyv7")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 5.0
+
+[connection signal="body_entered" from="InteractArea" to="." method="_on_interact_area_body_entered"]
+[connection signal="body_exited" from="InteractArea" to="." method="_on_interact_area_body_exited"]

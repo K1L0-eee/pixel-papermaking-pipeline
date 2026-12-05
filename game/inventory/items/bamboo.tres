@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="InvItem" load_steps=3 format=3 uid="uid://cqyg62vyf6ngu"]
+
+[ext_resource type="Script" uid="uid://px53lou8jk5h" path="res://inventory/inventory_item.gd" id="1_n6kd7"]
+[ext_resource type="Texture2D" uid="uid://846sbosbcmmv" path="res://art/environment/bamboo_pick.png" id="2_5xuft"]
+
+[resource]
+script = ExtResource("1_n6kd7")
+name = "bamboo"
+texture = ExtResource("2_5xuft")
+item_name = "bamboo"
+stackable = true

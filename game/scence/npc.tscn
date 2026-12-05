@@ -1,0 +1,142 @@
+[gd_scene load_steps=18 format=3 uid="uid://dbf6mppatuiv"]
+
+[ext_resource type="Texture2D" uid="uid://d2o1i8d1hudpq" path="res://art/character/Mage-Red.png" id="1_l4b8u"]
+[ext_resource type="Script" uid="uid://cp2jwtr70cdgx" path="res://scence/npc.gd" id="1_woe0k"]
+[ext_resource type="PackedScene" uid="uid://bovb63fkx5c6l" path="res://dialogue/dialogue.tscn" id="3_sudh5"]
+[ext_resource type="PackedScene" uid="uid://bau5yh6meccdx" path="res://scence/npc_quest.tscn" id="4_a0g3w"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_onpr1"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aeogi"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mr4ja"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_r7bhr"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uqshe"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(64, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rt3vk"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(96, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n0f2f"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_adjtw"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_n2w86"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(64, 192, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1slbe"]
+atlas = ExtResource("1_l4b8u")
+region = Rect2(96, 192, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_whab2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_onpr1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aeogi")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mr4ja")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_r7bhr")
+}],
+"loop": true,
+"name": &"walk_e",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uqshe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rt3vk")
+}],
+"loop": true,
+"name": &"walk_n",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n0f2f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_adjtw")
+}],
+"loop": true,
+"name": &"walk_s",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_n2w86")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1slbe")
+}],
+"loop": true,
+"name": &"walk_w",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_lmkc6"]
+radius = 8.24621
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_dk1on"]
+radius = 24.0
+
+[node name="npc" type="CharacterBody2D"]
+script = ExtResource("1_woe0k")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(-2.38419e-07, -2.38419e-07)
+scale = Vector2(1.25, 1.25)
+sprite_frames = SubResource("SpriteFrames_whab2")
+animation = &"walk_s"
+frame_progress = 0.223815
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("CircleShape2D_lmkc6")
+
+[node name="chat_detection_area" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="chat_detection_area"]
+shape = SubResource("CircleShape2D_dk1on")
+
+[node name="Timer" type="Timer" parent="."]
+autostart = true
+
+[node name="Dialogue" parent="." instance=ExtResource("3_sudh5")]
+
+[node name="npc_quest" parent="." instance=ExtResource("4_a0g3w")]
+
+[connection signal="body_entered" from="chat_detection_area" to="." method="_on_chat_detection_area_body_entered"]
+[connection signal="body_exited" from="chat_detection_area" to="." method="_on_chat_detection_area_body_exited"]
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="dialogue_finished" from="Dialogue" to="." method="_on_dialogue_dialogue_finished"]
+[connection signal="quest_menu_closed" from="npc_quest" to="." method="_on_npc_quest_quest_menu_closed"]

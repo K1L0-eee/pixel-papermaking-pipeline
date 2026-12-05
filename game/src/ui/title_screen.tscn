@@ -1,0 +1,219 @@
+[gd_scene load_steps=13 format=3 uid="uid://b03fndu4dwd5e"]
+
+[ext_resource type="Theme" uid="uid://cp23mn1qyip37" path="res://src/ui/main_theme.tres" id="1_mlxkd"]
+[ext_resource type="FontFile" uid="uid://chlncdpk1t5sr" path="res://src/ui/VonwaonBitmap-12px.ttf" id="1_u0cie"]
+[ext_resource type="Script" uid="uid://baf18rxjftpy2" path="res://src/ui/title_screen.gd" id="2_jrfq1"]
+
+[sub_resource type="Animation" id="Animation_gfle3"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.10472]
+}
+
+[sub_resource type="Animation" id="Animation_asmpa"]
+resource_name = "new_animation"
+length = 5.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 2.5),
+"transitions": PackedFloat32Array(-2, -2),
+"update": 0,
+"values": [-0.10472, 0.10472]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_1vfkc"]
+_data = {
+&"RESET": SubResource("Animation_gfle3"),
+&"new_animation": SubResource("Animation_asmpa")
+}
+
+[sub_resource type="Animation" id="Animation_afnlo"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("FadeOverlay:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_4ccer"]
+resource_name = "fade_out"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("FadeOverlay:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0, 0, 0, 0), Color(0, 0, 0, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_2u8jc"]
+_data = {
+&"RESET": SubResource("Animation_afnlo"),
+&"fade_out": SubResource("Animation_4ccer")
+}
+
+[sub_resource type="Animation" id="Animation_o4gop"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("V:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(510, 348)]
+}
+
+[sub_resource type="Animation" id="Animation_8ngn2"]
+resource_name = "new_animation"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("V:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(0.5, 1),
+"update": 0,
+"values": [Vector2(1154, 348), Vector2(510, 348)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_f3qfq"]
+_data = {
+&"RESET": SubResource("Animation_o4gop"),
+&"new_animation": SubResource("Animation_8ngn2")
+}
+
+[node name="TitleScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_mlxkd")
+script = ExtResource("2_jrfq1")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+custom_minimum_size = Vector2(1e+12, 1e+13)
+layout_mode = 0
+offset_left = -1361.0
+offset_top = -1166.0
+offset_right = 1e+12
+offset_bottom = 1e+13
+color = Color(0.641952, 0.944358, 0.971582, 1)
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 132.0
+offset_bottom = 213.0
+grow_horizontal = 2
+rotation = -0.10472
+pivot_offset = Vector2(578, 41)
+theme_override_colors/font_color = Color(0.811288, 0.00037465, 0.778838, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_u0cie")
+theme_override_font_sizes/font_size = 80
+text = "像素工坊"
+horizontal_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Label"]
+libraries = {
+"": SubResource("AnimationLibrary_1vfkc")
+}
+autoplay = "new_animation"
+
+[node name="V" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -66.0
+offset_top = 24.0
+offset_right = 62.0
+offset_bottom = 149.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Button" type="Button" parent="V"]
+layout_mode = 2
+text = "新的故事"
+
+[node name="Button2" type="Button" parent="V"]
+layout_mode = 2
+text = "载入存档"
+
+[node name="Button3" type="Button" parent="V"]
+layout_mode = 2
+text = "离开游戏"
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="FadeOverlay" type="ColorRect" parent="CanvasLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="CanvasLayer"]
+libraries = {
+"": SubResource("AnimationLibrary_2u8jc")
+}
+
+[node name="Label2" type="Label" parent="."]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 580.0
+offset_right = 278.0
+offset_bottom = 602.0
+scale = Vector2(1.25108, 1.81752)
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+text = "创作者：赵健皓 马浩歌 钱琛皞"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+"": SubResource("AnimationLibrary_f3qfq")
+}
+autoplay = "new_animation"
+
+[connection signal="pressed" from="V/Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="V/Button2" to="." method="_on_button_2_pressed"]
+[connection signal="pressed" from="V/Button3" to="." method="_on_button_3_pressed"]

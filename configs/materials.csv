@@ -1,0 +1,9 @@
+id,display_name,category,icon_path,tres_path,stackable,max_stack,initial_count
+mat_bamboo,竹子,raw,res://art/environment/bamboo_pick.png,res://inventory/items/bamboo.tres,true,99,0
+mat_fiber,竹纤维,intermediate,res://art/environment/fiber.png,res://inventory/items/fiber.tres,true,99,0
+mat_paste,竹浆糊,intermediate,res://art/environment/paste.png,res://inventory/items/paste.tres,true,99,0
+mat_white,漂洗浆,intermediate,res://art/environment/white.png,res://inventory/items/white.tres,true,99,0
+mat_stirable,湿纸浆,intermediate,res://art/environment/stirable.png,res://inventory/items/stirable.tres,true,99,0
+mat_paper,手工纸,product,res://art/last/paper.png,res://inventory/items/paper.tres,true,99,0
+mat_stick,木棍,quest_item,res://art/environment/stick-icon.png,res://inventory/items/stick.tres,true,99,0
+mat_apple,苹果,consumable,res://art/environment/apple-icon.png,res://inventory/items/apple.tres,true,99,0

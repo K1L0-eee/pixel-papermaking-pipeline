@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3 uid="uid://b6se4nmdtyjpv"]
+
+[ext_resource type="Texture2D" uid="uid://bk6d1427fxqtl" path="res://art/environment/pot.png" id="1_cwhm1"]
+[ext_resource type="Script" uid="uid://ck0xf7vka4veh" path="res://scence/pot.gd" id="1_mddu6"]
+[ext_resource type="Texture2D" uid="uid://6rdm0ouom8nc" path="res://art/environment/pot_washing.png" id="2_j7n2w"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dkyx8"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_cwhm1")
+}],
+"loop": false,
+"name": &"idle",
+"speed": 0.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_j7n2w")
+}],
+"loop": false,
+"name": &"washing",
+"speed": 0.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_31pfn"]
+radius = 25.02
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_7eqri"]
+radius = 8.0
+
+[node name="pot" type="Node2D"]
+script = ExtResource("1_mddu6")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = SubResource("SpriteFrames_dkyx8")
+animation = &"idle"
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_31pfn")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(0, 4)
+shape = SubResource("CircleShape2D_7eqri")
+
+[node name="Timer" type="Timer" parent="."]

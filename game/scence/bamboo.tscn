@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3 uid="uid://bh0h7dfpw46o6"]
+
+[ext_resource type="Texture2D" uid="uid://bk3beo0btdiyn" path="res://art/environment/bamboo.png" id="1_bvl7u"]
+[ext_resource type="Script" uid="uid://bmqpgrrmu2cgf" path="res://scence/bamboo.gd" id="1_lph0q"]
+[ext_resource type="Resource" uid="uid://cqyg62vyf6ngu" path="res://inventory/items/bamboo.tres" id="2_04f7v"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_umlcv"]
+animations = [{
+"frames": [],
+"loop": true,
+"name": &"die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_bvl7u")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wem3q"]
+size = Vector2(5, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_i6ub8"]
+size = Vector2(5, 17)
+
+[node name="bamboo" type="Area2D"]
+collision_mask = 4
+script = ExtResource("1_lph0q")
+drop_item = ExtResource("2_04f7v")
+
+[node name="bamboo" type="AnimatedSprite2D" parent="."]
+position = Vector2(-0.69462, -1.51741)
+scale = Vector2(0.0468009, 0.0465435)
+sprite_frames = SubResource("SpriteFrames_umlcv")
+animation = &"idle"
+
+[node name="collision" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="collision"]
+position = Vector2(-1, 2)
+shape = SubResource("RectangleShape2D_wem3q")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(-1.5, 2.5)
+shape = SubResource("RectangleShape2D_i6ub8")
+
+[node name="DropPosition" type="Marker2D" parent="."]

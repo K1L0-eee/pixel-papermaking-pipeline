@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3 uid="uid://b58ep8pc6sgv0"]
+
+[ext_resource type="Script" uid="uid://s1p6tyvxwxve" path="res://scence/stir.gd" id="1_8y7wh"]
+[ext_resource type="Texture2D" uid="uid://bduwgvwe3rfq7" path="res://art/environment/stir.png" id="1_sbv7b"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7053j"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_sbv7b")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0i0b3"]
+radius = 32.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_rvi77"]
+radius = 6.0
+height = 18.0
+
+[node name="stir" type="Node2D"]
+script = ExtResource("1_8y7wh")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+position = Vector2(-4.76837e-07, -4.76837e-07)
+scale = Vector2(0.7, 0.7)
+sprite_frames = SubResource("SpriteFrames_7053j")
+animation = &"idle"
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_0i0b3")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D"]
+position = Vector2(0, 2)
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_rvi77")

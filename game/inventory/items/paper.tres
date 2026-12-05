@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="InvItem" load_steps=3 format=3 uid="uid://rxwbaisu6ukg"]
+
+[ext_resource type="Script" uid="uid://px53lou8jk5h" path="res://inventory/inventory_item.gd" id="1_1vsh5"]
+[ext_resource type="Texture2D" uid="uid://bu4hstwyb1s5d" path="res://art/last/paper.png" id="2_xrs5f"]
+
+[resource]
+script = ExtResource("1_1vsh5")
+name = "paper"
+texture = ExtResource("2_xrs5f")
+item_name = "paper"
+stackable = true
