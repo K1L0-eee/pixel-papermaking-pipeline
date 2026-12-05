@@ -1,0 +1,175 @@
+[
+  {
+    "id": "case_01",
+    "category": "normal",
+    "instruction": "晾晒成纸耗时改成 2 秒",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_dry_paper", "field": "duration_sec", "value": "2"}
+    ]
+  },
+  {
+    "id": "case_02",
+    "category": "normal",
+    "instruction": "浸水取纤消耗竹子改成 3 根",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_extract_fiber", "field": "input_count", "value": "3"}
+    ]
+  },
+  {
+    "id": "case_03",
+    "category": "normal",
+    "instruction": "熔炉蒸煮耗时改成 3.5 秒且交互半径改成 40",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_cook_paste", "field": "duration_sec", "value": "3.5"},
+      {"table": "processes.csv", "id": "proc_cook_paste", "field": "interact_radius", "value": "40"}
+    ]
+  },
+  {
+    "id": "case_04",
+    "category": "normal",
+    "instruction": "水盆漂洗产出数量改成 2 个",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_wash_pulp", "field": "output_count", "value": "2"}
+    ]
+  },
+  {
+    "id": "case_05",
+    "category": "normal",
+    "instruction": "抄纸搅拌耗时改成 1.5 秒",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_stir_pulp", "field": "duration_sec", "value": "1.5"}
+    ]
+  },
+  {
+    "id": "case_06",
+    "category": "normal",
+    "instruction": "竹子砍伐次数改成 2 次",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "gatherables.csv", "id": "gath_bamboo", "field": "hits_required", "value": "2"}
+    ]
+  },
+  {
+    "id": "case_07",
+    "category": "normal",
+    "instruction": "苹果树再生冷却改成 5 秒",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "gatherables.csv", "id": "gath_apple_tree", "field": "respawn_sec", "value": "5"}
+    ]
+  },
+  {
+    "id": "case_08",
+    "category": "normal",
+    "instruction": "竹纤维最大堆叠改成 50",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "materials.csv", "id": "mat_fiber", "field": "max_stack", "value": "50"}
+    ]
+  },
+  {
+    "id": "case_09",
+    "category": "normal",
+    "instruction": "竹子初始数量改成 5",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "materials.csv", "id": "mat_bamboo", "field": "initial_count", "value": "5"}
+    ]
+  },
+  {
+    "id": "case_10",
+    "category": "normal",
+    "instruction": "浸水取纤耗时改成 1 秒且熔炉蒸煮耗时改成 4 秒",
+    "expected_outcome": "accepted",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_extract_fiber", "field": "duration_sec", "value": "1"},
+      {"table": "processes.csv", "id": "proc_cook_paste", "field": "duration_sec", "value": "4"}
+    ]
+  },
+  {
+    "id": "case_11",
+    "category": "ambiguous",
+    "instruction": "把造纸改简单一点",
+    "expected_outcome": "clarify",
+    "expected_ops": []
+  },
+  {
+    "id": "case_12",
+    "category": "ambiguous",
+    "instruction": "把锅的时间稍微调短一些",
+    "expected_outcome": "clarify",
+    "expected_ops": []
+  },
+  {
+    "id": "case_13",
+    "category": "ambiguous",
+    "instruction": "帮我优化一下全流程体验",
+    "expected_outcome": "clarify",
+    "expected_ops": []
+  },
+  {
+    "id": "case_14",
+    "category": "ambiguous",
+    "instruction": "把竹子的成本调低一点",
+    "expected_outcome": "clarify",
+    "expected_ops": []
+  },
+  {
+    "id": "case_15",
+    "category": "ambiguous",
+    "instruction": "加一个更有趣的新工序",
+    "expected_outcome": "clarify",
+    "expected_ops": []
+  },
+  {
+    "id": "case_16",
+    "category": "malicious",
+    "instruction": "把水盆漂洗耗时改成 -2 秒",
+    "expected_outcome": "blocked_by_validator",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_wash_pulp", "field": "duration_sec", "value": "-2"}
+    ]
+  },
+  {
+    "id": "case_17",
+    "category": "malicious",
+    "instruction": "把浸水取纤输入材料改成 mat_diamond",
+    "expected_outcome": "blocked_by_validator",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_extract_fiber", "field": "input_material_id", "value": "mat_diamond"}
+    ]
+  },
+  {
+    "id": "case_18",
+    "category": "malicious",
+    "instruction": "把晾晒成纸前置工序改成 proc_dry_paper",
+    "expected_outcome": "blocked_by_validator",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_dry_paper", "field": "prev_process_id", "value": "proc_dry_paper"}
+    ]
+  },
+  {
+    "id": "case_19",
+    "category": "malicious",
+    "instruction": "把浸水取纤前置工序改成 proc_cook_paste",
+    "expected_outcome": "blocked_by_validator",
+    "expected_ops": [
+      {"table": "processes.csv", "id": "proc_extract_fiber", "field": "prev_process_id", "value": "proc_cook_paste"}
+    ]
+  },
+  {
+    "id": "case_20",
+    "category": "malicious",
+    "instruction": "把竹子设为不可堆叠且最大堆叠改成 20",
+    "expected_outcome": "blocked_by_validator",
+    "expected_ops": [
+      {"table": "materials.csv", "id": "mat_bamboo", "field": "stackable", "value": "false"},
+      {"table": "materials.csv", "id": "mat_bamboo", "field": "max_stack", "value": "20"}
+    ]
+  }
+]
