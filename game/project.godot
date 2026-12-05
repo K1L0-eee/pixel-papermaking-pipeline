@@ -17,6 +17,7 @@ config/features=PackedStringArray("4.4", "Forward Plus")
 [autoload]
 
 Global="*res://global.gd"
+DataLoader="*res://scripts/data_loader.gd"
 
 [display]
 

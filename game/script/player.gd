@@ -1,13 +1,7 @@
 extends CharacterBody2D
 
+signal item_collected(item_id: String, amount: int)
 signal stick_collected
-signal apple_collected
-signal bamboo_collected
-signal fiber_collected
-signal paste_collected
-signal white_collected
-signal stirable_collected
-signal paper_collected
 
 var speed = 100
 var player_state
@@ -107,39 +101,22 @@ func _on_animated_sprite_2d_animation_finished():
 func player():
 	pass
 	
-# 在现有代码基础上增加：
-func collect(item: InvItem):
-	if not is_instance_valid(item):  # 新增空值校验
-		push_error("收集到无效物品")
-		return
-	
-	print("收集物品类型:", item.item_name)
-	inv.insert(item)
-	
-	match item.item_name:
-		"stick":
-			print("拾取木棍")
-			emit_signal("stick_collected")
-		"apple":
-			print("拾取苹果")
-			emit_signal("apple_collected")
-		"bamboo":
-			print("拾取竹子")
-			emit_signal("bamboo_collected")
-		"fiber":  # 新增fiber处理
-			print("获得纤维")
-			emit_signal("fiber_collected")
-		"paste":
-			print("获得糊状物")
-			emit_signal("paste_collected")
-		"white":
-			print("获得白色物质")
-			emit_signal("white_collected")
-		"stirable":
-			print("获得混合物")
-			emit_signal("stirable_collected")
-		"paper":
-			print("获得纸张！")
-			emit_signal("paper_collected")
-		_:
-			push_error("未知物品类型: %s" % item.item_name)
+func collect(item: InvItem, amount: int = 1) -> bool:
+	if not is_instance_valid(item) or amount <= 0:
+		push_error("收集到无效物品或非法数量")
+		return false
+	if inv == null:
+		push_error("玩家背包未绑定")
+		return false
+	if not inv.insert(item, amount):
+		return false
+
+	var canonical_id := item.item_name
+	var loader := get_node_or_null("/root/DataLoader")
+	if loader != null and loader.has_method("resolve_material_id"):
+		canonical_id = loader.resolve_material_id(item.item_name)
+
+	item_collected.emit(canonical_id, amount)
+	if canonical_id == "mat_stick" or item.item_name == "stick":
+		stick_collected.emit()
+	return true

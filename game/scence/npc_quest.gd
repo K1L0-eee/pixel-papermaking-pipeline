@@ -6,13 +6,8 @@ var quest1_active = false
 var quest1_completed = false
 var stick = 0
 
-func _process(delta: float) -> void:
-	if quest1_active:
-		if stick == 3:
-			print("quest 1 completed")
-			quest1_active = false
-			quest1_completed = true
-			play_finish_quest_anim()
+func _process(_delta: float) -> void:
+	pass
 
 func quest1_chat():
 	$quest1_ui.visible = true
@@ -41,11 +36,13 @@ func stick_collected():
 	print("stick for quest")
 	
 func _on_player_stick_collected():
-	if quest1_active:
+	if quest1_active and not quest1_completed:
 		stick += 1
 		print("任务木棍数量:", stick)
 		if stick >= 3:
+			quest1_active = false
 			quest1_completed = true
+			play_finish_quest_anim()
 			#$QuestCompletedSound.play()
 			
 func play_finish_quest_anim():
