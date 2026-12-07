@@ -2,7 +2,6 @@ extends Node
 
 signal achievement_unlocked(ach_id: String, title: String)
 
-const SAVE_PATH := "user://achievements.json"
 const SETTINGS_PATH := "user://settings.json"
 const PIXEL_FONT_PATH := "res://src/ui/VonwaonBitmap-12px.ttf"
 const ACH_SFX_PATH := "res://src/ui/achievement_unlock.wav"
@@ -79,13 +78,13 @@ func _ready() -> void:
 
 	_ach_sfx_player = AudioStreamPlayer.new()
 	_ach_sfx_player.bus = &"Master"
-	_ach_sfx_player.volume_db = -3.0
+	_ach_sfx_player.volume_db = 5.0
 	if ResourceLoader.exists(ACH_SFX_PATH):
 		_ach_sfx_player.stream = load(ACH_SFX_PATH) as AudioStream
 	add_child(_ach_sfx_player)
 
 	_load_settings()
-	_load_achievements()
+	_unlocked.clear()
 	_build_pause_ui()
 	_build_toast_ui()
 	_apply_audio_volume()
@@ -199,7 +198,6 @@ func unlock_achievement(ach_id: String) -> bool:
 		return false
 
 	_unlocked[ach_id] = true
-	_save_achievements()
 	_refresh_achievements_ui()
 	_enqueue_toast(def)
 	achievement_unlocked.emit(ach_id, str(def["title"]))
@@ -700,22 +698,6 @@ func _on_toast_finished() -> void:
 		_toast_panel.visible = false
 	_toast_playing = false
 	_play_next_toast()
-
-
-func _load_achievements() -> void:
-	if not _save_enabled or not FileAccess.file_exists(SAVE_PATH):
-		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
-	if typeof(parsed) == TYPE_DICTIONARY:
-		_unlocked = parsed as Dictionary
-
-
-func _save_achievements() -> void:
-	if not _save_enabled:
-		return
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(_unlocked))
 
 
 func _load_settings() -> void:
