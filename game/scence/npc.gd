@@ -31,6 +31,7 @@ func _ready() -> void:
 	_build_guide_hud()
 	_refresh_guide_text()
 	call_deferred("_bind_player_progress")
+	call_deferred("_ensure_stick_spawner")
 
 func _process(delta):
 	if current_state == 0 or current_state == 1:
@@ -118,6 +119,18 @@ func _on_npc_quest_quest_menu_closed() -> void:
 
 func _on_player_stick_collected() -> void:
 	$npc_quest.stick_collected()
+
+
+func _ensure_stick_spawner() -> void:
+	var world_root := get_parent()
+	if world_root == null or world_root.is_queued_for_deletion():
+		return
+	if world_root.get_node_or_null("StickSpawner") != null:
+		return
+	var spawner_script := preload("res://scripts/stick_spawner.gd")
+	var spawner := spawner_script.new()
+	spawner.name = "StickSpawner"
+	world_root.add_child(spawner)
 
 
 func _bind_player_progress() -> void:

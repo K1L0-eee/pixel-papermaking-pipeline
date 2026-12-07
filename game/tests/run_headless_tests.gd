@@ -55,6 +55,7 @@ func _process(_delta: float) -> bool:
 	_run_case("test_player_attack_hitbox_follows_direction", _test_player_attack_hitbox_follows_direction)
 	_run_case("test_pause_menu_settings_and_achievements", _test_pause_menu_settings_and_achievements)
 	_run_case("test_intro_narration_z_accelerate", _test_intro_narration_z_accelerate)
+	_run_case("test_random_stick_spawner", _test_random_stick_spawner)
 
 	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -479,4 +480,42 @@ func _test_intro_narration_z_accelerate() -> bool:
 	ok = ok and _assert_true(is_equal_approx(timer.wait_time, 0.1), "releasing Z restores 0.1s wait_time")
 
 	main_node.queue_free()
+	return ok
+
+
+func _test_random_stick_spawner() -> bool:
+	var world_scene := load("res://scence/world.tscn") as PackedScene
+	var world := world_scene.instantiate()
+	root.add_child(world)
+
+	var npc := world.get_node_or_null("npc")
+	if not _assert_true(npc != null, "npc exists in world"):
+		world.queue_free()
+		return false
+	npc._ensure_stick_spawner()
+
+	var spawner := world.get_node_or_null("StickSpawner")
+	if not _assert_true(spawner != null, "StickSpawner attached to world"):
+		world.queue_free()
+		return false
+
+	var ok := _assert_true(is_equal_approx(float(spawner.spawn_interval_sec), 10.0), "spawn interval is 10s")
+	var initial_count: int = spawner.count_active_sticks()
+	ok = ok and _assert_true(initial_count >= 5, "world starts with existing sticks")
+
+	var spawned: Node2D = spawner.spawn_one_stick()
+	ok = ok and _assert_true(spawned != null, "spawn_one_stick instantiates stick")
+	if spawned != null:
+		var p: Vector2 = spawned.global_position
+		ok = ok and _assert_true(
+			p.x >= spawner.spawn_min.x and p.x <= spawner.spawn_max.x and p.y >= spawner.spawn_min.y and p.y <= spawner.spawn_max.y,
+			"spawned stick position within bounds"
+		)
+	ok = ok and _assert_eq(spawner.count_active_sticks(), initial_count + 1, "active stick count incremented by 1")
+
+	spawner.max_active_sticks = spawner.count_active_sticks()
+	var blocked: Node2D = spawner.spawn_one_stick()
+	ok = ok and _assert_true(blocked == null, "spawner enforces max_active_sticks cap")
+
+	world.queue_free()
 	return ok
