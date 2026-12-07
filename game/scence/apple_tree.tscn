@@ -65,7 +65,7 @@ shape = SubResource("CircleShape2D_sanhc")
 
 [node name="pick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_fxfh3")
-volume_db = -7.86
+volume_db = -8.0
 
 [connection signal="body_entered" from="pickable_area" to="." method="_on_pickable_area_body_entered"]
 [connection signal="body_exited" from="pickable_area" to="." method="_on_pickable_area_body_exited"]
