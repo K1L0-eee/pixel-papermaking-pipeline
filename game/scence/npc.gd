@@ -105,6 +105,9 @@ func _on_dialogue_dialogue_finished() -> void:
 	is_roaming = true
 	has_talked_to_npc = true
 	_refresh_guide_text()
+	var game_sys := get_node_or_null("/root/GameSystem")
+	if game_sys != null and game_sys.has_method("notify_npc_talked"):
+		game_sys.notify_npc_talked()
 
 
 func _on_npc_quest_quest_menu_closed() -> void:

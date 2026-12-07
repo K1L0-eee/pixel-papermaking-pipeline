@@ -131,6 +131,9 @@ func collect(item: InvItem, amount: int = 1) -> bool:
 		canonical_id = loader.resolve_material_id(item.item_name)
 
 	item_collected.emit(canonical_id, amount)
+	var game_sys := get_node_or_null("/root/GameSystem")
+	if game_sys != null and game_sys.has_method("notify_item_collected"):
+		game_sys.notify_item_collected(canonical_id, amount)
 	if canonical_id == "mat_stick" or item.item_name == "stick":
 		stick_collected.emit()
 	return true

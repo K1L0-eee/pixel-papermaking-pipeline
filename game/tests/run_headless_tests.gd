@@ -53,6 +53,7 @@ func _process(_delta: float) -> bool:
 	_run_case("test_workstation_inventory_full_refunds_input", _test_workstation_inventory_full_refunds_input)
 	_run_case("test_dialogue_follows_active_speaker", _test_dialogue_follows_active_speaker)
 	_run_case("test_player_attack_hitbox_follows_direction", _test_player_attack_hitbox_follows_direction)
+	_run_case("test_pause_menu_settings_and_achievements", _test_pause_menu_settings_and_achievements)
 
 	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -397,4 +398,55 @@ func _test_player_attack_hitbox_follows_direction() -> bool:
 	ok = ok and _assert_true(col.position.x < -4.0 and col.position.y < -2.0, "diagonal NW attack positions hitbox upper-left")
 
 	player.queue_free()
+	return ok
+
+
+func _test_pause_menu_settings_and_achievements() -> bool:
+	var gs := root.get_node_or_null("GameSystem")
+	if not _assert_true(gs != null, "GameSystem autoload exists"):
+		return false
+
+	gs.reset_for_test()
+	var ok := _assert_eq(gs.get_total_achievement_count(), 4, "4 total achievements")
+	ok = ok and _assert_eq(gs.get_unlocked_count(), 0, "0 unlocked initially")
+
+	gs.open_pause_menu()
+	ok = ok and _assert_true(paused, "pause menu pauses SceneTree")
+	gs.show_achievements_panel()
+	ok = ok and _assert_true(gs._achievements_panel.visible, "achievements panel opens")
+	gs.show_options_panel()
+	ok = ok and _assert_true(gs._options_panel.visible, "options panel opens")
+
+	var master_idx := AudioServer.get_bus_index("Master")
+	gs.set_master_volume_percent(50.0)
+	ok = ok and _assert_true(is_equal_approx(gs.get_master_volume_percent(), 50.0), "master volume set to 50%")
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(master_idx), false, "master bus unmuted at 50%")
+	gs.set_master_volume_percent(0.0)
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(master_idx), true, "master bus muted at 0%")
+	gs.set_master_volume_percent(100.0)
+
+	gs.resume_game()
+	ok = ok and _assert_true(not paused, "resume unpauses SceneTree")
+
+	var unlocked_events: Array = []
+	var cb := func(ach_id: String, _title: String): unlocked_events.append(ach_id)
+	gs.achievement_unlocked.connect(cb)
+
+	gs.notify_npc_talked()
+	gs.notify_item_collected("mat_apple", 1)
+	gs.notify_quest_completed()
+	gs.notify_item_collected("mat_paper", 1)
+
+	ok = ok and _assert_eq(gs.get_unlocked_count(), 4, "all 4 achievements unlocked")
+	ok = ok and _assert_eq(unlocked_events.size(), 4, "signal emitted 4 times")
+
+	# Repeat triggers must be idempotent
+	gs.notify_npc_talked()
+	gs.notify_item_collected("mat_apple", 1)
+	gs.notify_quest_completed()
+	gs.notify_item_collected("mat_paper", 1)
+	ok = ok and _assert_eq(unlocked_events.size(), 4, "idempotent repeat unlock does not re-emit")
+
+	gs.achievement_unlocked.disconnect(cb)
+	gs.reset_for_test()
 	return ok

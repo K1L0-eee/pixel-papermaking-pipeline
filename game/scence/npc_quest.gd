@@ -43,6 +43,9 @@ func _on_player_stick_collected():
 			quest1_active = false
 			quest1_completed = true
 			play_finish_quest_anim()
+			var game_sys := get_node_or_null("/root/GameSystem")
+			if game_sys != null and game_sys.has_method("notify_quest_completed"):
+				game_sys.notify_quest_completed()
 			#$QuestCompletedSound.play()
 			
 func play_finish_quest_anim():
