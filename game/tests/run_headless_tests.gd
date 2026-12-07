@@ -188,6 +188,18 @@ func _test_full_papermaking_chain_and_signals() -> bool:
 		world.queue_free()
 		return false
 
+	var npc := world.get_node_or_null("npc")
+	if not _assert_true(npc != null and npc._guide_label != null and npc._overhead_hint != null, "npc onboarding UI exists"):
+		world.queue_free()
+		return false
+	if not _assert_true(npc._guide_label.text.contains("[C]"), "initial guide prompt mentions [C] key"):
+		world.queue_free()
+		return false
+	npc._on_dialogue_dialogue_finished()
+	if not _assert_true(npc.has_talked_to_npc and npc._guide_label.text.contains("[J]"), "guide advances after NPC dialogue"):
+		world.queue_free()
+		return false
+
 	player.inv = _new_empty_inv(12)
 
 	var collected_events: Array = []
@@ -272,6 +284,11 @@ func _test_full_papermaking_chain_and_signals() -> bool:
 			paste_emitted = true
 			break
 	if not _assert_true(paste_emitted, "Furnace emitted player.item_collected for mat_paste"):
+		world.queue_free()
+		return false
+
+	npc._on_player_item_collected("mat_paper", 1)
+	if not _assert_true(npc.has_crafted_paper and npc._guide_label.text.contains("已完成手工造纸"), "guide advances after crafting paper"):
 		world.queue_free()
 		return false
 
