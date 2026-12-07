@@ -41,6 +41,9 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 var _unlocked: Dictionary = {}
 var _save_enabled: bool = true
 var _volume_percent: float = 100.0
+var _bgm_volume_percent: float = 100.0
+var _sfx_volume_percent: float = 100.0
+var _ach_volume_percent: float = 50.0
 var _fullscreen: bool = false
 
 var _pixel_font: Font = null
@@ -55,6 +58,12 @@ var _ach_header_label: Label = null
 var _ach_rows_container: VBoxContainer = null
 var _volume_slider: HSlider = null
 var _volume_value_label: Label = null
+var _bgm_slider: HSlider = null
+var _bgm_value_label: Label = null
+var _sfx_slider: HSlider = null
+var _sfx_value_label: Label = null
+var _ach_vol_slider: HSlider = null
+var _ach_vol_value_label: Label = null
 var _window_mode_btn: Button = null
 
 var _toast_layer: CanvasLayer = null
@@ -76,9 +85,11 @@ func _ready() -> void:
 	if ResourceLoader.exists(PIXEL_FONT_PATH):
 		_pixel_font = load(PIXEL_FONT_PATH) as Font
 
+	_ensure_audio_buses()
+
 	_ach_sfx_player = AudioStreamPlayer.new()
-	_ach_sfx_player.bus = &"Master"
-	_ach_sfx_player.volume_db = -9.5
+	_ach_sfx_player.bus = &"Achievement"
+	_ach_sfx_player.volume_db = -18.0
 	if ResourceLoader.exists(ACH_SFX_PATH):
 		_ach_sfx_player.stream = load(ACH_SFX_PATH) as AudioStream
 	add_child(_ach_sfx_player)
@@ -87,7 +98,7 @@ func _ready() -> void:
 	_unlocked.clear()
 	_build_pause_ui()
 	_build_toast_ui()
-	_apply_audio_volume()
+	_apply_all_audio_volumes()
 	_refresh_achievements_ui()
 	_refresh_options_ui()
 
@@ -168,13 +179,46 @@ func quit_game() -> void:
 
 func set_master_volume_percent(pct: float) -> void:
 	_volume_percent = clampf(pct, 0.0, 100.0)
-	_apply_audio_volume()
+	_apply_all_audio_volumes()
 	_refresh_options_ui()
 	_save_settings()
 
 
 func get_master_volume_percent() -> float:
 	return _volume_percent
+
+
+func set_bgm_volume_percent(pct: float) -> void:
+	_bgm_volume_percent = clampf(pct, 0.0, 100.0)
+	_apply_all_audio_volumes()
+	_refresh_options_ui()
+	_save_settings()
+
+
+func get_bgm_volume_percent() -> float:
+	return _bgm_volume_percent
+
+
+func set_sfx_volume_percent(pct: float) -> void:
+	_sfx_volume_percent = clampf(pct, 0.0, 100.0)
+	_apply_all_audio_volumes()
+	_refresh_options_ui()
+	_save_settings()
+
+
+func get_sfx_volume_percent() -> float:
+	return _sfx_volume_percent
+
+
+func set_achievement_volume_percent(pct: float) -> void:
+	_ach_volume_percent = clampf(pct, 0.0, 100.0)
+	_apply_all_audio_volumes()
+	_refresh_options_ui()
+	_save_settings()
+
+
+func get_achievement_volume_percent() -> float:
+	return _ach_volume_percent
 
 
 func set_fullscreen(enabled: bool) -> void:
@@ -254,6 +298,9 @@ func reset_for_test() -> void:
 	if get_tree() != null:
 		get_tree().paused = false
 	set_master_volume_percent(100.0)
+	set_bgm_volume_percent(100.0)
+	set_sfx_volume_percent(100.0)
+	set_achievement_volume_percent(50.0)
 	_fullscreen = false
 	_refresh_achievements_ui()
 	_refresh_options_ui()
@@ -281,16 +328,33 @@ func _load_icon_texture(def: Dictionary) -> Texture2D:
 	return base_tex
 
 
-func _apply_audio_volume() -> void:
-	var idx := AudioServer.get_bus_index("Master")
+func _ensure_audio_buses() -> void:
+	for bus_name in ["BGM", "SFX", "Achievement"]:
+		if AudioServer.get_bus_index(bus_name) < 0:
+			AudioServer.add_bus()
+			var idx := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(idx, bus_name)
+			AudioServer.set_bus_send(idx, &"Master")
+
+
+func _apply_bus_volume(bus_name: String, pct: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
 	if idx < 0:
 		return
-	if _volume_percent <= 0.0:
+	if pct <= 0.0:
 		AudioServer.set_bus_mute(idx, true)
 		AudioServer.set_bus_volume_db(idx, -80.0)
 	else:
 		AudioServer.set_bus_mute(idx, false)
-		AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(_volume_percent / 100.0, 0.001, 1.0)))
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(pct / 100.0, 0.001, 1.0)))
+
+
+func _apply_all_audio_volumes() -> void:
+	_ensure_audio_buses()
+	_apply_bus_volume("Master", _volume_percent)
+	_apply_bus_volume("BGM", _bgm_volume_percent)
+	_apply_bus_volume("SFX", _sfx_volume_percent)
+	_apply_bus_volume("Achievement", _ach_volume_percent)
 
 
 func _apply_font(ctrl: Control, size: int) -> void:
@@ -420,7 +484,7 @@ func _build_pause_ui() -> void:
 	# 3. Options Panel
 	_options_panel = PanelContainer.new()
 	_options_panel.visible = false
-	_options_panel.custom_minimum_size = Vector2(380, 0)
+	_options_panel.custom_minimum_size = Vector2(420, 0)
 	_options_panel.add_theme_stylebox_override(
 		"panel",
 		_make_panel_style(Color(0.09, 0.11, 0.17, 0.97), Color(0.92, 0.78, 0.35, 0.9))
@@ -428,7 +492,7 @@ func _build_pause_ui() -> void:
 	center.add_child(_options_panel)
 
 	var opt_vbox := VBoxContainer.new()
-	opt_vbox.add_theme_constant_override("separation", 14)
+	opt_vbox.add_theme_constant_override("separation", 12)
 	_options_panel.add_child(opt_vbox)
 
 	var opt_title := Label.new()
@@ -438,30 +502,21 @@ func _build_pause_ui() -> void:
 	opt_title.add_theme_color_override("font_color", Color(1.0, 0.90, 0.48))
 	opt_vbox.add_child(opt_title)
 
-	var vol_row := HBoxContainer.new()
-	vol_row.add_theme_constant_override("separation", 10)
-	opt_vbox.add_child(vol_row)
+	var m_pair := _add_volume_slider_row(opt_vbox, "主音量", _volume_percent, func(v: float): set_master_volume_percent(v))
+	_volume_slider = m_pair[0]
+	_volume_value_label = m_pair[1]
 
-	var vol_lbl := Label.new()
-	vol_lbl.text = "主音量"
-	vol_lbl.custom_minimum_size = Vector2(70, 0)
-	_apply_font(vol_lbl, 15)
-	vol_row.add_child(vol_lbl)
+	var b_pair := _add_volume_slider_row(opt_vbox, "背景音乐", _bgm_volume_percent, func(v: float): set_bgm_volume_percent(v))
+	_bgm_slider = b_pair[0]
+	_bgm_value_label = b_pair[1]
 
-	_volume_slider = HSlider.new()
-	_volume_slider.min_value = 0.0
-	_volume_slider.max_value = 100.0
-	_volume_slider.step = 1.0
-	_volume_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_volume_slider.value = _volume_percent
-	_volume_slider.value_changed.connect(func(v: float): set_master_volume_percent(v))
-	vol_row.add_child(_volume_slider)
+	var s_pair := _add_volume_slider_row(opt_vbox, "游戏音效", _sfx_volume_percent, func(v: float): set_sfx_volume_percent(v))
+	_sfx_slider = s_pair[0]
+	_sfx_value_label = s_pair[1]
 
-	_volume_value_label = Label.new()
-	_volume_value_label.custom_minimum_size = Vector2(52, 0)
-	_volume_value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_apply_font(_volume_value_label, 15)
-	vol_row.add_child(_volume_value_label)
+	var a_pair := _add_volume_slider_row(opt_vbox, "成就音量", _ach_volume_percent, func(v: float): set_achievement_volume_percent(v))
+	_ach_vol_slider = a_pair[0]
+	_ach_vol_value_label = a_pair[1]
 
 	var win_row := HBoxContainer.new()
 	win_row.add_theme_constant_override("separation", 10)
@@ -469,7 +524,7 @@ func _build_pause_ui() -> void:
 
 	var win_lbl := Label.new()
 	win_lbl.text = "显示模式"
-	win_lbl.custom_minimum_size = Vector2(70, 0)
+	win_lbl.custom_minimum_size = Vector2(82, 0)
 	_apply_font(win_lbl, 15)
 	win_row.add_child(win_lbl)
 
@@ -562,11 +617,47 @@ func _refresh_achievements_ui() -> void:
 		row.add_child(status_lbl)
 
 
+func _add_volume_slider_row(parent: VBoxContainer, label_text: String, initial_pct: float, on_changed: Callable) -> Array:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	parent.add_child(row)
+
+	var lbl := Label.new()
+	lbl.text = label_text
+	lbl.custom_minimum_size = Vector2(82, 0)
+	_apply_font(lbl, 15)
+	row.add_child(lbl)
+
+	var slider := HSlider.new()
+	slider.min_value = 0.0
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value = initial_pct
+	slider.value_changed.connect(on_changed)
+	row.add_child(slider)
+
+	var val_lbl := Label.new()
+	val_lbl.custom_minimum_size = Vector2(52, 0)
+	val_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_apply_font(val_lbl, 15)
+	row.add_child(val_lbl)
+
+	return [slider, val_lbl]
+
+
+func _sync_slider_pair(slider: HSlider, lbl: Label, pct: float) -> void:
+	if slider != null and not is_equal_approx(slider.value, pct):
+		slider.set_value_no_signal(pct)
+	if lbl != null:
+		lbl.text = "%d%%" % int(round(pct))
+
+
 func _refresh_options_ui() -> void:
-	if _volume_slider != null and not is_equal_approx(_volume_slider.value, _volume_percent):
-		_volume_slider.set_value_no_signal(_volume_percent)
-	if _volume_value_label != null:
-		_volume_value_label.text = "%d%%" % int(round(_volume_percent))
+	_sync_slider_pair(_volume_slider, _volume_value_label, _volume_percent)
+	_sync_slider_pair(_bgm_slider, _bgm_value_label, _bgm_volume_percent)
+	_sync_slider_pair(_sfx_slider, _sfx_value_label, _sfx_volume_percent)
+	_sync_slider_pair(_ach_vol_slider, _ach_vol_value_label, _ach_volume_percent)
 	if _window_mode_btn != null:
 		_window_mode_btn.text = "全屏模式（点击切换）" if _fullscreen else "窗口模式（点击切换）"
 
@@ -707,6 +798,9 @@ func _load_settings() -> void:
 	if typeof(parsed) == TYPE_DICTIONARY:
 		var d := parsed as Dictionary
 		_volume_percent = clampf(float(d.get("volume_percent", 100.0)), 0.0, 100.0)
+		_bgm_volume_percent = clampf(float(d.get("bgm_volume_percent", 100.0)), 0.0, 100.0)
+		_sfx_volume_percent = clampf(float(d.get("sfx_volume_percent", 100.0)), 0.0, 100.0)
+		_ach_volume_percent = clampf(float(d.get("ach_volume_percent", 50.0)), 0.0, 100.0)
 		_fullscreen = bool(d.get("fullscreen", false))
 		if _fullscreen and DisplayServer.get_name() != "headless":
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -717,4 +811,14 @@ func _save_settings() -> void:
 		return
 	var f := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if f != null:
-		f.store_string(JSON.stringify({"volume_percent": _volume_percent, "fullscreen": _fullscreen}))
+		f.store_string(
+			JSON.stringify(
+				{
+					"volume_percent": _volume_percent,
+					"bgm_volume_percent": _bgm_volume_percent,
+					"sfx_volume_percent": _sfx_volume_percent,
+					"ach_volume_percent": _ach_volume_percent,
+					"fullscreen": _fullscreen,
+				}
+			)
+		)

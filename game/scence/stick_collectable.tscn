@@ -25,5 +25,6 @@ shape = SubResource("CircleShape2D_56vjd")
 [node name="pick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_8dxuu")
 volume_db = -8.0
+bus = &"SFX"
 
 [connection signal="body_entered" from="interactable_area" to="." method="_on_interactable_area_body_entered"]

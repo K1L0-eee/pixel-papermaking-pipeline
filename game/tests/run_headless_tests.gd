@@ -436,6 +436,22 @@ func _test_pause_menu_settings_and_achievements() -> bool:
 	ok = ok and _assert_eq(AudioServer.is_bus_mute(master_idx), true, "master bus muted at 0%")
 	gs.set_master_volume_percent(100.0)
 
+	var bgm_idx := AudioServer.get_bus_index("BGM")
+	var sfx_idx := AudioServer.get_bus_index("SFX")
+	var ach_idx := AudioServer.get_bus_index("Achievement")
+	ok = ok and _assert_true(bgm_idx >= 0 and sfx_idx >= 0 and ach_idx >= 0, "BGM/SFX/Achievement buses exist")
+	gs.set_bgm_volume_percent(0.0)
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(bgm_idx), true, "BGM bus muted at 0%")
+	gs.set_bgm_volume_percent(80.0)
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(bgm_idx), false, "BGM bus unmuted at 80%")
+	gs.set_sfx_volume_percent(0.0)
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(sfx_idx), true, "SFX bus muted at 0%")
+	gs.set_sfx_volume_percent(80.0)
+	gs.set_achievement_volume_percent(0.0)
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(ach_idx), true, "Achievement bus muted at 0%")
+	gs.set_achievement_volume_percent(50.0)
+	ok = ok and _assert_eq(AudioServer.is_bus_mute(ach_idx), false, "Achievement bus unmuted at 50%")
+
 	gs.resume_game()
 	ok = ok and _assert_true(not paused, "resume unpauses SceneTree")
 

@@ -161,5 +161,6 @@ libraries = {
 [node name="pick" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("3_n0u7l")
 volume_db = -8.0
+bus = &"SFX"
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

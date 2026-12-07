@@ -600,6 +600,7 @@ polygon = PackedVector2Array(15, -145, 24, -145, 26, -400, 239, -399, 240, 256, 
 stream = ExtResource("9_ktmog")
 volume_db = -4.0
 autoplay = true
+bus = &"BGM"
 parameters/looping = true
 
 [node name="npc" parent="." instance=ExtResource("10_r7m4m")]
