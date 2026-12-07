@@ -78,7 +78,7 @@ func _ready() -> void:
 
 	_ach_sfx_player = AudioStreamPlayer.new()
 	_ach_sfx_player.bus = &"Master"
-	_ach_sfx_player.volume_db = 5.0
+	_ach_sfx_player.volume_db = -12.0
 	if ResourceLoader.exists(ACH_SFX_PATH):
 		_ach_sfx_player.stream = load(ACH_SFX_PATH) as AudioStream
 	add_child(_ach_sfx_player)
