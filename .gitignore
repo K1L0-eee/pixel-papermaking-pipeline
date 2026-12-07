@@ -9,3 +9,5 @@ htmlcov/
 venv/
 .DS_Store
 Thumbs.db
+debug.log
+docs/实战闯关带学手册.html

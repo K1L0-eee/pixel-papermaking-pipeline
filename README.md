@@ -13,7 +13,7 @@
 | **新增工序** | 需改 `player.gd` 信号/`match` + 复制脚本与场景 | 仅改 CSV + 挂 `Workstation` 填 `process_id`，**零 GDScript 改动** |
 | **错误发现** | 运行游戏人肉试玩才发现拼写/负值/扣光库存等 Bug | 6 类规则校验精确到 `文件:行号:字段`，Pre-commit/CI 提交即拦 |
 | **影响评估** | 改数值后凭感觉估耗时与资源消耗 | `simulate_snapshot.py` 静态仿真，自动输出耗时、刀数与瓶颈变化百分比 |
-| **回归验证** | 纯手工点点点 + 录屏 | **52 条 `pytest` 单测（覆盖率 71%，校验器 91%）+ 7 条 Godot Headless 全链路回归** |
+| **回归验证** | 纯手工点点点 + 录屏 | **52 条 `pytest` 单测（核心校验器覆盖率 91%）+ 13 条 Godot Headless 全链路回归** |
 | **AI 辅助** | 无 | `ai_patch.py` 沙盒提案 + 校验门禁（20 条评测 **20/20 通过，危险误放 0**） |
 
 ---
@@ -30,7 +30,7 @@ flowchart LR
     BUILD --> JSON["game/data/*.json"]
     JSON --> SIM["tools/simulate_snapshot.py<br/>(链路仿真 + snapshots/base.json Diff)"]
     JSON --> GODOT["Godot: DataLoader.gd + Workstation.gd"]
-    GODOT --> HEADLESS["game/tests/run_headless_tests.gd<br/>(7项无头全链路与缺陷回归)"]
+    GODOT --> HEADLESS["game/tests/run_headless_tests.gd<br/>(13项无头全链路与功能回归)"]
     VAL --> CI[".githooks/pre-commit & .github/workflows/ci.yml"]
     SIM --> CI
 ```
@@ -55,7 +55,7 @@ python -m tools.simulate_snapshot --fail-on-diff
 # 5. 运行 Python 单元测试与覆盖率（52 passed）
 python -m pytest -v --cov=tools --cov-report=term-missing
 
-# 6. 运行一键全栈质检（含 Godot Headless 7 项回归测试）
+# 6. 运行一键全栈质检（含 Godot Headless 13 项回归测试）
 python -m tools.run_all_checks --godot-exe "D:\桌面\AII_GODOT\Godot_v4.3-stable_win64.exe\Godot_v4.3-stable_win64_console.exe"
 
 # 7. 试运行 AI 辅助改表（沙盒预览，加 --apply 才写回；20 条评测集见下）
@@ -67,12 +67,12 @@ python -m tools.eval_ai_patch --write-report
 
 ## 4. 目录索引与文档
 
-- **配置源与基线**：[configs/](file:///z:/造纸游戏相关/configs)、[snapshots/base.json](file:///z:/造纸游戏相关/snapshots/base.json)
-- **管线工具链**：[validate.py](file:///z:/造纸游戏相关/tools/validate.py)、[build.py](file:///z:/造纸游戏相关/tools/build.py)、[simulate_snapshot.py](file:///z:/造纸游戏相关/tools/simulate_snapshot.py)、[ai_patch.py](file:///z:/造纸游戏相关/tools/ai_patch.py)、[eval_ai_patch.py](file:///z:/造纸游戏相关/tools/eval_ai_patch.py)、[run_all_checks.py](file:///z:/造纸游戏相关/tools/run_all_checks.py)
-- **Godot 引擎改造**：[data_loader.gd](file:///z:/造纸游戏相关/game/scripts/data_loader.gd)、[workstation.gd](file:///z:/造纸游戏相关/game/scripts/workstation.gd)、[inventory.gd](file:///z:/造纸游戏相关/game/inventory/inventory.gd)、[player.gd](file:///z:/造纸游戏相关/game/script/player.gd)
-- **自动化测试与门禁**：[tests/](file:///z:/造纸游戏相关/tests)、[run_headless_tests.gd](file:///z:/造纸游戏相关/game/tests/run_headless_tests.gd)、[ci.yml](file:///z:/造纸游戏相关/.github/workflows/ci.yml)、[pre-commit](file:///z:/造纸游戏相关/.githooks/pre-commit)
+- **配置源与基线**：[configs/](configs/)、[snapshots/base.json](snapshots/base.json)
+- **管线工具链**：[validate.py](tools/validate.py)、[build.py](tools/build.py)、[simulate_snapshot.py](tools/simulate_snapshot.py)、[ai_patch.py](tools/ai_patch.py)、[eval_ai_patch.py](tools/eval_ai_patch.py)、[run_all_checks.py](tools/run_all_checks.py)
+- **Godot 引擎改造**：[data_loader.gd](game/scripts/data_loader.gd)、[workstation.gd](game/scripts/workstation.gd)、[inventory.gd](game/inventory/inventory.gd)、[player.gd](game/script/player.gd)
+- **自动化测试与门禁**：[tests/](tests/)、[run_headless_tests.gd](game/tests/run_headless_tests.gd)、[ci.yml](.github/workflows/ci.yml)、[pre-commit](.githooks/pre-commit)
 - **工程文档**：
-  - [01_现状与缺陷盘点.md](file:///z:/造纸游戏相关/docs/01_现状与缺陷盘点.md)
-  - [02_数据模型与管线设计PRD.md](file:///z:/造纸游戏相关/docs/02_数据模型与管线设计PRD.md)
-  - [03_AI改表评测报告.md](file:///z:/造纸游戏相关/docs/03_AI改表评测报告.md)
-  - [04_简历定稿与面试实战手册.md](file:///z:/造纸游戏相关/docs/04_简历定稿与面试实战手册.md)
+  - [01_现状与缺陷盘点.md](docs/01_现状与缺陷盘点.md)
+  - [02_数据模型与管线设计PRD.md](docs/02_数据模型与管线设计PRD.md)
+  - [03_AI改表评测报告.md](docs/03_AI改表评测报告.md)
+  - [04_简历定稿与面试实战手册.md](docs/04_简历定稿与面试实战手册.md)
