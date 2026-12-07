@@ -5,6 +5,7 @@ signal achievement_unlocked(ach_id: String, title: String)
 const SAVE_PATH := "user://achievements.json"
 const SETTINGS_PATH := "user://settings.json"
 const PIXEL_FONT_PATH := "res://src/ui/VonwaonBitmap-12px.ttf"
+const ACH_SFX_PATH := "res://src/ui/achievement_unlock.wav"
 
 const ACHIEVEMENTS: Array[Dictionary] = [
 	{
@@ -13,24 +14,28 @@ const ACHIEVEMENTS: Array[Dictionary] = [
 		"desc": "与村中的工匠完成首次对话，了解造纸流程",
 		"icon_path": "res://art/character/Mage-Red.png",
 		"icon_region": Rect2(0, 0, 32, 32),
+		"rare": true,
 	},
 	{
 		"id": "ach_pick_apple",
 		"title": "田园小憩",
 		"desc": "采摘并拾取你的第一个苹果",
 		"icon_path": "res://art/environment/apple-icon.png",
+		"rare": true,
 	},
 	{
 		"id": "ach_finish_quest",
 		"title": "助人为乐",
 		"desc": "收集 3 根木棍，完成 NPC 的委托任务",
 		"icon_path": "res://art/environment/stick-icon.png",
+		"rare": true,
 	},
 	{
 		"id": "ach_craft_paper",
 		"title": "古法成纸",
 		"desc": "跑通五道造纸工序，成功制成手工纸",
 		"icon_path": "res://art/last/paper.png",
+		"rare": true,
 	},
 ]
 
@@ -40,6 +45,7 @@ var _volume_percent: float = 100.0
 var _fullscreen: bool = false
 
 var _pixel_font: Font = null
+var _ach_sfx_player: AudioStreamPlayer = null
 var _pause_layer: CanvasLayer = null
 var _pause_backdrop: ColorRect = null
 var _main_panel: PanelContainer = null
@@ -54,12 +60,15 @@ var _window_mode_btn: Button = null
 
 var _toast_layer: CanvasLayer = null
 var _toast_panel: PanelContainer = null
+var _toast_style: StyleBoxFlat = null
+var _toast_shimmer: ColorRect = null
 var _toast_icon: TextureRect = null
 var _toast_title: Label = null
 var _toast_desc: Label = null
 var _toast_queue: Array[Dictionary] = []
 var _toast_playing: bool = false
 var _toast_tween: Tween = null
+var _toast_shimmer_tween: Tween = null
 
 
 func _ready() -> void:
@@ -67,6 +76,13 @@ func _ready() -> void:
 	_save_enabled = DisplayServer.get_name() != "headless"
 	if ResourceLoader.exists(PIXEL_FONT_PATH):
 		_pixel_font = load(PIXEL_FONT_PATH) as Font
+
+	_ach_sfx_player = AudioStreamPlayer.new()
+	_ach_sfx_player.bus = &"Master"
+	_ach_sfx_player.volume_db = -3.0
+	if ResourceLoader.exists(ACH_SFX_PATH):
+		_ach_sfx_player.stream = load(ACH_SFX_PATH) as AudioStream
+	add_child(_ach_sfx_player)
 
 	_load_settings()
 	_load_achievements()
@@ -230,6 +246,9 @@ func reset_for_test() -> void:
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	_toast_tween = null
+	if _toast_shimmer_tween != null and _toast_shimmer_tween.is_valid():
+		_toast_shimmer_tween.kill()
+	_toast_shimmer_tween = null
 	if _toast_panel != null:
 		_toast_panel.visible = false
 	if _pause_backdrop != null:
@@ -377,7 +396,7 @@ func _build_pause_ui() -> void:
 	_achievements_panel.custom_minimum_size = Vector2(440, 0)
 	_achievements_panel.add_theme_stylebox_override(
 		"panel",
-		_make_panel_style(Color(0.09, 0.11, 0.17, 0.97), Color(0.35, 0.65, 0.92, 0.9))
+		_make_panel_style(Color(0.09, 0.11, 0.17, 0.97), Color(1.0, 0.80, 0.22, 0.95))
 	)
 	center.add_child(_achievements_panel)
 
@@ -386,10 +405,10 @@ func _build_pause_ui() -> void:
 	_achievements_panel.add_child(ach_vbox)
 
 	_ach_header_label = Label.new()
-	_ach_header_label.text = "成就一览 (0/4)"
+	_ach_header_label.text = "稀有成就一览 (0/4)"
 	_ach_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_apply_font(_ach_header_label, 20)
-	_ach_header_label.add_theme_color_override("font_color", Color(0.45, 0.80, 1.0))
+	_ach_header_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.35))
 	ach_vbox.add_child(_ach_header_label)
 
 	_ach_rows_container = VBoxContainer.new()
@@ -472,7 +491,7 @@ func _refresh_achievements_ui() -> void:
 	if _ach_menu_btn != null:
 		_ach_menu_btn.text = "成就 (%d/%d)" % [unlocked_cnt, total_cnt]
 	if _ach_header_label != null:
-		_ach_header_label.text = "成就一览 (%d/%d)" % [unlocked_cnt, total_cnt]
+		_ach_header_label.text = "稀有成就一览 (%d/%d)" % [unlocked_cnt, total_cnt]
 	if _ach_rows_container == null:
 		return
 
@@ -487,8 +506,8 @@ func _refresh_achievements_ui() -> void:
 		card.add_theme_stylebox_override(
 			"panel",
 			_make_panel_style(
-				Color(0.13, 0.18, 0.27) if unlocked else Color(0.11, 0.12, 0.16),
-				Color(0.30, 0.72, 0.55) if unlocked else Color(0.24, 0.26, 0.32),
+				Color(0.15, 0.12, 0.06) if unlocked else Color(0.11, 0.12, 0.16),
+				Color(1.0, 0.80, 0.22) if unlocked else Color(0.24, 0.26, 0.32),
 				8,
 				12.0,
 				8.0
@@ -500,13 +519,26 @@ func _refresh_achievements_ui() -> void:
 		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
 
+		var icon_frame := PanelContainer.new()
+		icon_frame.add_theme_stylebox_override(
+			"panel",
+			_make_panel_style(
+				Color(0.08, 0.07, 0.04) if unlocked else Color(0.08, 0.09, 0.12),
+				Color(1.0, 0.84, 0.28) if unlocked else Color(0.28, 0.30, 0.36),
+				6,
+				3.0,
+				3.0
+			)
+		)
+		row.add_child(icon_frame)
+
 		var icon_rect := TextureRect.new()
 		icon_rect.custom_minimum_size = Vector2(36, 36)
 		icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon_rect.texture = _load_icon_texture(def)
 		icon_rect.modulate = Color.WHITE if unlocked else Color(0.35, 0.35, 0.38, 0.75)
-		row.add_child(icon_rect)
+		icon_frame.add_child(icon_rect)
 
 		var text_col := VBoxContainer.new()
 		text_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -521,14 +553,14 @@ func _refresh_achievements_ui() -> void:
 		var d_lbl := Label.new()
 		d_lbl.text = str(def["desc"])
 		_apply_font(d_lbl, 12)
-		d_lbl.add_theme_color_override("font_color", Color(0.85, 0.90, 0.96) if unlocked else Color(0.50, 0.54, 0.62))
+		d_lbl.add_theme_color_override("font_color", Color(0.92, 0.88, 0.78) if unlocked else Color(0.50, 0.54, 0.62))
 		text_col.add_child(d_lbl)
 
 		var status_lbl := Label.new()
-		status_lbl.text = "已解锁" if unlocked else "未解锁"
+		status_lbl.text = "★ 已解锁" if unlocked else "未解锁"
 		status_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_apply_font(status_lbl, 13)
-		status_lbl.add_theme_color_override("font_color", Color(0.35, 0.90, 0.60) if unlocked else Color(0.50, 0.54, 0.62))
+		status_lbl.add_theme_color_override("font_color", Color(1.0, 0.84, 0.28) if unlocked else Color(0.50, 0.54, 0.62))
 		row.add_child(status_lbl)
 
 
@@ -553,30 +585,36 @@ func _build_toast_ui() -> void:
 
 	_toast_panel = PanelContainer.new()
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_panel.clip_contents = true
 	_toast_panel.anchor_left = 1.0
 	_toast_panel.anchor_top = 1.0
 	_toast_panel.anchor_right = 1.0
 	_toast_panel.anchor_bottom = 1.0
-	_toast_panel.offset_left = -352.0
-	_toast_panel.offset_top = -98.0
+	_toast_panel.offset_left = -364.0
+	_toast_panel.offset_top = -102.0
 	_toast_panel.offset_right = -16.0
 	_toast_panel.offset_bottom = -16.0
 	_toast_panel.visible = false
-	_toast_panel.add_theme_stylebox_override(
-		"panel",
-		_make_panel_style(Color(0.08, 0.11, 0.18, 0.95), Color(0.35, 0.68, 0.95, 0.95), 8, 14.0, 10.0)
-	)
+	_toast_style = _make_panel_style(Color(0.11, 0.09, 0.05, 0.96), Color(1.0, 0.80, 0.22, 1.0), 8, 14.0, 10.0)
+	_toast_panel.add_theme_stylebox_override("panel", _toast_style)
 	root_ctrl.add_child(_toast_panel)
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 12)
 	_toast_panel.add_child(hbox)
 
+	var icon_box := PanelContainer.new()
+	icon_box.add_theme_stylebox_override(
+		"panel",
+		_make_panel_style(Color(0.06, 0.05, 0.03), Color(1.0, 0.84, 0.28), 6, 4.0, 4.0)
+	)
+	hbox.add_child(icon_box)
+
 	_toast_icon = TextureRect.new()
-	_toast_icon.custom_minimum_size = Vector2(44, 44)
+	_toast_icon.custom_minimum_size = Vector2(42, 42)
 	_toast_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_toast_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hbox.add_child(_toast_icon)
+	icon_box.add_child(_toast_icon)
 
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -584,20 +622,25 @@ func _build_toast_ui() -> void:
 	hbox.add_child(col)
 
 	var badge := Label.new()
-	badge.text = "成就已解锁"
+	badge.text = "★ 稀有成就已解锁"
 	_apply_font(badge, 12)
-	badge.add_theme_color_override("font_color", Color(0.45, 0.82, 1.0))
+	badge.add_theme_color_override("font_color", Color(1.0, 0.86, 0.28))
 	col.add_child(badge)
 
 	_toast_title = Label.new()
 	_apply_font(_toast_title, 16)
-	_toast_title.add_theme_color_override("font_color", Color(1.0, 0.92, 0.50))
+	_toast_title.add_theme_color_override("font_color", Color(1.0, 0.96, 0.72))
 	col.add_child(_toast_title)
 
 	_toast_desc = Label.new()
 	_apply_font(_toast_desc, 12)
-	_toast_desc.add_theme_color_override("font_color", Color(0.86, 0.90, 0.96))
+	_toast_desc.add_theme_color_override("font_color", Color(0.92, 0.88, 0.78))
 	col.add_child(_toast_desc)
+
+	_toast_shimmer = ColorRect.new()
+	_toast_shimmer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_toast_shimmer.color = Color(1.0, 0.93, 0.55, 0.0)
+	_toast_panel.add_child(_toast_shimmer)
 
 
 func _enqueue_toast(def: Dictionary) -> void:
@@ -621,17 +664,38 @@ func _play_next_toast() -> void:
 	_toast_panel.modulate.a = 0.0
 	_toast_panel.visible = true
 
+	if _ach_sfx_player != null and _ach_sfx_player.stream != null and DisplayServer.get_name() != "headless":
+		_ach_sfx_player.play()
+
 	if _toast_tween != null and _toast_tween.is_valid():
 		_toast_tween.kill()
 	_toast_tween = create_tween()
 	_toast_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	_toast_tween.tween_property(_toast_panel, "modulate:a", 1.0, 0.25)
-	_toast_tween.tween_interval(2.8)
+	_toast_tween.tween_property(_toast_panel, "modulate:a", 1.0, 0.22)
+	_toast_tween.tween_interval(3.0)
 	_toast_tween.tween_property(_toast_panel, "modulate:a", 0.0, 0.35)
 	_toast_tween.tween_callback(_on_toast_finished)
 
+	if _toast_shimmer_tween != null and _toast_shimmer_tween.is_valid():
+		_toast_shimmer_tween.kill()
+	if _toast_style != null and _toast_shimmer != null:
+		_toast_shimmer.color.a = 0.0
+		_toast_style.border_color = Color(1.0, 0.78, 0.18, 1.0)
+		_toast_shimmer_tween = create_tween()
+		_toast_shimmer_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+		_toast_shimmer_tween.set_loops(5)
+		_toast_shimmer_tween.tween_property(_toast_style, "border_color", Color(1.0, 0.98, 0.78, 1.0), 0.30)
+		_toast_shimmer_tween.parallel().tween_property(_toast_shimmer, "color:a", 0.20, 0.30)
+		_toast_shimmer_tween.tween_property(_toast_style, "border_color", Color(0.95, 0.72, 0.14, 1.0), 0.30)
+		_toast_shimmer_tween.parallel().tween_property(_toast_shimmer, "color:a", 0.0, 0.30)
+
 
 func _on_toast_finished() -> void:
+	if _toast_shimmer_tween != null and _toast_shimmer_tween.is_valid():
+		_toast_shimmer_tween.kill()
+	_toast_shimmer_tween = null
+	if _toast_shimmer != null:
+		_toast_shimmer.color.a = 0.0
 	if _toast_panel != null:
 		_toast_panel.visible = false
 	_toast_playing = false

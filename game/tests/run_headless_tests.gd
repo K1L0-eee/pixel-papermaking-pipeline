@@ -54,6 +54,7 @@ func _process(_delta: float) -> bool:
 	_run_case("test_dialogue_follows_active_speaker", _test_dialogue_follows_active_speaker)
 	_run_case("test_player_attack_hitbox_follows_direction", _test_player_attack_hitbox_follows_direction)
 	_run_case("test_pause_menu_settings_and_achievements", _test_pause_menu_settings_and_achievements)
+	_run_case("test_intro_narration_z_accelerate", _test_intro_narration_z_accelerate)
 
 	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -366,6 +367,12 @@ func _test_dialogue_follows_active_speaker() -> bool:
 
 	dialogue.next_script()
 	ok = ok and _assert_eq(dialogue._follow_target, npc, "line 3 ('工人') switches back to NPC")
+	ok = ok and _assert_true(dialogue._skip_panel != null and dialogue._skip_panel.visible, "skip hint visible during dialogue")
+
+	var finished := [false]
+	dialogue.dialogue_finished.connect(func(): finished[0] = true)
+	ok = ok and _assert_true(dialogue.advance_skip_hold(0.7, true), "holding Space >= 0.65s triggers skip_all")
+	ok = ok and _assert_true(not dialogue.d_active and not dialogue._skip_panel.visible and finished[0], "skip_all closes dialogue and emits dialogue_finished")
 
 	world.queue_free()
 	return ok
@@ -409,6 +416,9 @@ func _test_pause_menu_settings_and_achievements() -> bool:
 	gs.reset_for_test()
 	var ok := _assert_eq(gs.get_total_achievement_count(), 4, "4 total achievements")
 	ok = ok and _assert_eq(gs.get_unlocked_count(), 0, "0 unlocked initially")
+	ok = ok and _assert_true(gs._ach_sfx_player != null and gs._ach_sfx_player.stream != null, "achievement unlock WAV loaded")
+	for def in gs.ACHIEVEMENTS:
+		ok = ok and _assert_true(bool(def.get("rare", false)), "achievement %s marked rare" % def["id"])
 
 	gs.open_pause_menu()
 	ok = ok and _assert_true(paused, "pause menu pauses SceneTree")
@@ -449,4 +459,24 @@ func _test_pause_menu_settings_and_achievements() -> bool:
 
 	gs.achievement_unlocked.disconnect(cb)
 	gs.reset_for_test()
+	return ok
+
+
+func _test_intro_narration_z_accelerate() -> bool:
+	var main_scene := load("res://scence/main.tscn") as PackedScene
+	var main_node := main_scene.instantiate()
+	root.add_child(main_node)
+
+	var timer := main_node.get_node_or_null("TextTimer") as Timer
+	var ok := _assert_true(timer != null and main_node._hint_label != null, "main narration timer and hint exist")
+	ok = ok and _assert_true(main_node._hint_label.text.contains("[Z]"), "hint mentions Z key")
+	ok = ok and _assert_true(is_equal_approx(timer.wait_time, 0.1), "normal wait_time is 0.1s")
+
+	main_node.set_fast_forward(true)
+	ok = ok and _assert_true(timer.wait_time <= 0.03 and main_node._hint_label.text.contains("加速"), "Z fast-forward speeds up TextTimer and updates hint")
+
+	main_node.set_fast_forward(false)
+	ok = ok and _assert_true(is_equal_approx(timer.wait_time, 0.1), "releasing Z restores 0.1s wait_time")
+
+	main_node.queue_free()
 	return ok
