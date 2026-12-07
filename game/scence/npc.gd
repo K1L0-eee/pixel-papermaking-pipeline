@@ -32,6 +32,7 @@ func _ready() -> void:
 	_refresh_guide_text()
 	call_deferred("_bind_player_progress")
 	call_deferred("_ensure_stick_spawner")
+	call_deferred("_ensure_house")
 
 func _process(delta):
 	if current_state == 0 or current_state == 1:
@@ -131,6 +132,19 @@ func _ensure_stick_spawner() -> void:
 	var spawner := spawner_script.new()
 	spawner.name = "StickSpawner"
 	world_root.add_child(spawner)
+
+
+func _ensure_house() -> void:
+	var world_root := get_parent()
+	if world_root == null or world_root.is_queued_for_deletion():
+		return
+	if world_root.get_node_or_null("House") != null:
+		return
+	var house_script := preload("res://scripts/house_entrance.gd")
+	var house := house_script.new()
+	house.name = "House"
+	house.position = house.HOUSE_WORLD_POS
+	world_root.add_child(house)
 
 
 func _bind_player_progress() -> void:

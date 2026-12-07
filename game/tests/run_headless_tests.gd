@@ -56,6 +56,7 @@ func _process(_delta: float) -> bool:
 	_run_case("test_pause_menu_settings_and_achievements", _test_pause_menu_settings_and_achievements)
 	_run_case("test_intro_narration_z_accelerate", _test_intro_narration_z_accelerate)
 	_run_case("test_random_stick_spawner", _test_random_stick_spawner)
+	_run_case("test_house_door_and_interior_scene", _test_house_door_and_interior_scene)
 
 	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -534,4 +535,76 @@ func _test_random_stick_spawner() -> bool:
 	ok = ok and _assert_true(blocked == null, "spawner enforces max_active_sticks cap")
 
 	world.queue_free()
+	return ok
+
+
+func _test_house_door_and_interior_scene() -> bool:
+	var ext_tex: Texture2D = load("res://art/environment/house_exterior.png") as Texture2D
+	var int_tex: Texture2D = load("res://art/environment/house_interior.png") as Texture2D
+	var ok := _assert_true(ext_tex != null and int_tex != null, "house exterior and interior textures load")
+
+	var global_node := root.get_node_or_null("Global")
+	if not _assert_true(global_node != null, "Global autoload exists"):
+		return false
+	global_node.use_return_position = false
+
+	var world_scene := load("res://scence/world.tscn") as PackedScene
+	var world := world_scene.instantiate()
+	root.add_child(world)
+
+	var npc := world.get_node_or_null("npc")
+	var player := world.get_node_or_null("player") as Node2D
+	if not _assert_true(npc != null and player != null, "world npc and player exist"):
+		world.queue_free()
+		return false
+
+	npc._ensure_house()
+	var house := world.get_node_or_null("House") as Node2D
+	ok = ok and _assert_true(house != null, "House attached to World")
+	if house != null:
+		ok = ok and _assert_true(house.get_node_or_null("HouseSprite") != null, "HouseSprite exists")
+		ok = ok and _assert_true(house.get_node_or_null("WallBody") != null, "WallBody exists")
+		ok = ok and _assert_true(house.get_node_or_null("DoorArea") != null, "DoorArea exists")
+		ok = ok and _assert_true(house.position.is_equal_approx(house.HOUSE_WORLD_POS), "House placed at configured world position")
+		ok = ok and _assert_true(house.enter_house(player, false), "enter_house hook succeeds")
+		ok = ok and _assert_true(global_node.use_return_position, "Global.use_return_position armed")
+		ok = ok and _assert_true(
+			global_node.return_world_position.is_equal_approx(house.global_position + house.RETURN_OFFSET),
+			"Global.return_world_position points right outside front door"
+		)
+
+	world.queue_free()
+
+	var interior_scene := load("res://scence/house_interior.tscn") as PackedScene
+	if not _assert_true(interior_scene != null, "house_interior.tscn loads"):
+		global_node.use_return_position = false
+		return false
+	var interior := interior_scene.instantiate()
+	root.add_child(interior)
+
+	var int_player := interior.get_node_or_null("player") as Node2D
+	ok = ok and _assert_true(interior.get_node_or_null("RoomSprite") != null, "RoomSprite exists in interior")
+	ok = ok and _assert_true(interior.get_node_or_null("RoomWalls") != null, "RoomWalls exists in interior")
+	ok = ok and _assert_true(interior.get_node_or_null("ExitArea") != null, "ExitArea exists in interior")
+	ok = ok and _assert_true(int_player != null, "player spawned inside HouseInterior")
+	if int_player != null:
+		ok = ok and _assert_true(int_player.position.is_equal_approx(interior.PLAYER_SPAWN_POS), "interior player spawns inside doorway")
+		var cam := int_player.get_node_or_null("Camera2D") as Camera2D
+		ok = ok and _assert_true(cam != null and cam.limit_left == -220, "interior Camera2D limits configured")
+	ok = ok and _assert_true(global_node.use_return_position, "HouseInterior preserves return_world_position until exiting back to World")
+	ok = ok and _assert_true(interior.exit_house(false), "exit_house hook succeeds")
+
+	interior.queue_free()
+
+	var world_return := world_scene.instantiate()
+	root.add_child(world_return)
+	var returned_player := world_return.get_node_or_null("player") as Node2D
+	ok = ok and _assert_true(
+		returned_player != null and returned_player.global_position.is_equal_approx(global_node.return_world_position),
+		"returning to World spawns player right outside house door"
+	)
+	ok = ok and _assert_true(not global_node.use_return_position, "Global.use_return_position cleared after returning to World")
+
+	world_return.queue_free()
+	global_node.use_return_position = false
 	return ok

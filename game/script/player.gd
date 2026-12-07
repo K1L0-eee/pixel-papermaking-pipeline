@@ -19,6 +19,12 @@ func _ready():
 	add_to_group("player")
 	if not $AnimatedSprite2D.animation_finished.is_connected(_on_animated_sprite_2d_animation_finished):
 		$AnimatedSprite2D.connect("animation_finished", _on_animated_sprite_2d_animation_finished)
+	var parent := get_parent()
+	if parent != null and (parent.name == "World" or parent.scene_file_path == "res://scence/world.tscn"):
+		var global_node := get_node_or_null("/root/Global")
+		if global_node != null and global_node.use_return_position:
+			global_position = global_node.return_world_position
+			global_node.use_return_position = false
 	update_damage_box_direction(last_direction)
 
 func _physics_process(delta: float) -> void:

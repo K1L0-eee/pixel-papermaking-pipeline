@@ -2,6 +2,7 @@ extends Node
 class_name StickSpawner
 
 const STICK_SCENE_PATH := "res://scence/stick_collectable.tscn"
+const HOUSE_EXCLUSION_RECT := Rect2(Vector2(-220.0, -142.0), Vector2(110.0, 98.0))
 
 @export var spawn_interval_sec: float = 10.0
 @export var max_active_sticks: int = 15
@@ -84,11 +85,13 @@ func _pick_random_position() -> Vector2:
 		_rng.randf_range(spawn_min.x, spawn_max.x),
 		_rng.randf_range(spawn_min.y, spawn_max.y)
 	)
-	for _attempt in 10:
+	for _attempt in 16:
 		pos = Vector2(
 			_rng.randf_range(spawn_min.x, spawn_max.x),
 			_rng.randf_range(spawn_min.y, spawn_max.y)
 		)
+		if HOUSE_EXCLUSION_RECT.has_point(pos):
+			continue
 		if player == null or pos.distance_to(player.global_position) >= min_distance_from_player:
 			break
 	return pos
