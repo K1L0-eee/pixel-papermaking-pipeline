@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="InvItem" load_steps=3 format=3 uid="uid://cdl21rbewp7ls"]
 
-[ext_resource type="Script" uid="uid://px53lou8jk5h" path="res://inventory/inventory_item.gd" id="1_pwwdf"]
+[ext_resource type="Script" path="res://inventory/inventory_item.gd" id="1_pwwdf"]
 [ext_resource type="Texture2D" uid="uid://b6d4nhcbrxd4s" path="res://art/environment/stick-icon.png" id="2_p0q7o"]
 
 [resource]

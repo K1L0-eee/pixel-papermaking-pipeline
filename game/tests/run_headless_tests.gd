@@ -1,6 +1,6 @@
 extends SceneTree
 
-var _ran: bool = false
+var _phase: int = 0
 var _passed: int = 0
 var _failed: int = 0
 
@@ -39,28 +39,30 @@ func _run_case(name: String, callable_fn: Callable) -> void:
 
 
 func _process(_delta: float) -> bool:
-	if _ran:
+	if _phase == 0:
+		_phase = 1
+		print("=== Godot Headless Regression Suite ===")
+		_run_case("test_dataloader_configs_and_types", _test_dataloader_configs_and_types)
+		_run_case("test_inventory_transactional_remove_defect1", _test_inventory_transactional_remove_defect1)
+		_run_case("test_inventory_stackable_and_full_protection_defect2", _test_inventory_stackable_and_full_protection_defect2)
+		_run_case("test_inv_ui_slot_hides_count_at_one_defect4", _test_inv_ui_slot_hides_count_at_one_defect4)
+		_run_case("test_quest_completion_handles_overshoot_defect5", _test_quest_completion_handles_overshoot_defect5)
+		_run_case("test_full_papermaking_chain_and_signals", _test_full_papermaking_chain_and_signals)
+		_run_case("test_workstation_inventory_full_refunds_input", _test_workstation_inventory_full_refunds_input)
+		_run_case("test_dialogue_follows_active_speaker", _test_dialogue_follows_active_speaker)
+		_run_case("test_player_attack_hitbox_follows_direction", _test_player_attack_hitbox_follows_direction)
+		_run_case("test_pause_menu_settings_and_achievements", _test_pause_menu_settings_and_achievements)
+		_run_case("test_intro_narration_z_accelerate", _test_intro_narration_z_accelerate)
+		_run_case("test_random_stick_spawner", _test_random_stick_spawner)
+		_run_case("test_house_door_and_interior_scene", _test_house_door_and_interior_scene)
+
+		print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 		return false
-	_ran = true
-
-	print("=== Godot Headless Regression Suite ===")
-	_run_case("test_dataloader_configs_and_types", _test_dataloader_configs_and_types)
-	_run_case("test_inventory_transactional_remove_defect1", _test_inventory_transactional_remove_defect1)
-	_run_case("test_inventory_stackable_and_full_protection_defect2", _test_inventory_stackable_and_full_protection_defect2)
-	_run_case("test_inv_ui_slot_hides_count_at_one_defect4", _test_inv_ui_slot_hides_count_at_one_defect4)
-	_run_case("test_quest_completion_handles_overshoot_defect5", _test_quest_completion_handles_overshoot_defect5)
-	_run_case("test_full_papermaking_chain_and_signals", _test_full_papermaking_chain_and_signals)
-	_run_case("test_workstation_inventory_full_refunds_input", _test_workstation_inventory_full_refunds_input)
-	_run_case("test_dialogue_follows_active_speaker", _test_dialogue_follows_active_speaker)
-	_run_case("test_player_attack_hitbox_follows_direction", _test_player_attack_hitbox_follows_direction)
-	_run_case("test_pause_menu_settings_and_achievements", _test_pause_menu_settings_and_achievements)
-	_run_case("test_intro_narration_z_accelerate", _test_intro_narration_z_accelerate)
-	_run_case("test_random_stick_spawner", _test_random_stick_spawner)
-	_run_case("test_house_door_and_interior_scene", _test_house_door_and_interior_scene)
-
-	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
-	quit(0 if _failed == 0 else 1)
-	return true
+	if _phase == 1:
+		_phase = 2
+		quit(0 if _failed == 0 else 1)
+		return true
+	return false
 
 
 func _test_dataloader_configs_and_types() -> bool:

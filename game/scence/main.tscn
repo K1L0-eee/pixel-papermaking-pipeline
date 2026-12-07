@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://biyrbe8invaep"]
 
-[ext_resource type="Script" uid="uid://mh8puvuw60mb" path="res://main.gd" id="1_dkduj"]
+[ext_resource type="Script" path="res://main.gd" id="1_dkduj"]
 
 [sub_resource type="Animation" id="Animation_q61ku"]
 length = 0.001

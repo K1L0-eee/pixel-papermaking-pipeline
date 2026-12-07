@@ -1,6 +1,6 @@
 [gd_scene load_steps=64 format=3 uid="uid://c68o33tbigwu8"]
 
-[ext_resource type="Script" uid="uid://bgaxrdwdwas8q" path="res://script/player.gd" id="1_igmsc"]
+[ext_resource type="Script" path="res://script/player.gd" id="1_igmsc"]
 [ext_resource type="Texture2D" uid="uid://cld32mhwv37on" path="res://art/character/Human-Worker-Cyan.png" id="2_kptn7"]
 [ext_resource type="Resource" uid="uid://dhjn4mn2huexw" path="res://inventory/playerinv.tres" id="2_vuaqb"]
 [ext_resource type="PackedScene" uid="uid://dox3vhl0niem8" path="res://inventory/inv_ui.tscn" id="4_x413x"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=8 format=3 uid="uid://csaotmfi3ku5x"]
 
 [ext_resource type="Texture2D" uid="uid://bg1gbmi6srp6a" path="res://art/environment/furnace_burn.png" id="1_k4ut6"]
-[ext_resource type="Script" uid="uid://csfs6xsd1ivrg" path="res://scence/furnace.gd" id="1_xbmc8"]
+[ext_resource type="Script" path="res://scence/furnace.gd" id="1_xbmc8"]
 [ext_resource type="Texture2D" uid="uid://bsp4ki3b82sfk" path="res://art/environment/furnace.png" id="2_uk8nu"]
 [ext_resource type="Resource" uid="uid://b4rcfct0q8qhw" path="res://inventory/items/paste.tres" id="2_vkdj8"]
 

@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://corf2dvkclhiv"]
 
-[ext_resource type="Script" uid="uid://dfto5nvbo1iit" path="res://stick_collectable.gd" id="1_fqw6y"]
+[ext_resource type="Script" path="res://stick_collectable.gd" id="1_fqw6y"]
 [ext_resource type="Texture2D" uid="uid://b6d4nhcbrxd4s" path="res://art/environment/stick-icon.png" id="2_14pk3"]
 [ext_resource type="Resource" uid="uid://cdl21rbewp7ls" path="res://inventory/items/stick.tres" id="2_fxn68"]
 [ext_resource type="AudioStream" uid="uid://c6hss2q0kctv3" path="res://src/ui/物品拾取音效_爱给网_aigei_com.mp3" id="4_8dxuu"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://b6se4nmdtyjpv"]
 
 [ext_resource type="Texture2D" uid="uid://bk6d1427fxqtl" path="res://art/environment/pot.png" id="1_cwhm1"]
-[ext_resource type="Script" uid="uid://ck0xf7vka4veh" path="res://scence/pot.gd" id="1_mddu6"]
+[ext_resource type="Script" path="res://scence/pot.gd" id="1_mddu6"]
 [ext_resource type="Texture2D" uid="uid://6rdm0ouom8nc" path="res://art/environment/pot_washing.png" id="2_j7n2w"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_dkyx8"]

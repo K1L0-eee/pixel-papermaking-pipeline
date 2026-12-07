@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://cm27mijqjao5y"]
 
 [ext_resource type="Texture2D" uid="uid://c38e6h5ryvesy" path="res://art/last/pole.png" id="1_2yamq"]
-[ext_resource type="Script" uid="uid://dflb7k2a2bcel" path="res://scence/pole.gd" id="1_jtba5"]
+[ext_resource type="Script" path="res://scence/pole.gd" id="1_jtba5"]
 [ext_resource type="Texture2D" uid="uid://ces0llcv7fbu3" path="res://art/last/pole_working.png" id="2_58ws8"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7jp6d"]

@@ -1,6 +1,6 @@
 [gd_scene load_steps=9 format=3 uid="uid://bqchw51184tul"]
 
-[ext_resource type="Script" uid="uid://cdqex4qd5pyvw" path="res://bamboo_collectabe.gd" id="1_vr2ls"]
+[ext_resource type="Script" path="res://bamboo_collectabe.gd" id="1_vr2ls"]
 [ext_resource type="Texture2D" uid="uid://846sbosbcmmv" path="res://art/environment/bamboo_pick.png" id="2_qm7bd"]
 [ext_resource type="AudioStream" uid="uid://c6hss2q0kctv3" path="res://src/ui/物品拾取音效_爱给网_aigei_com.mp3" id="3_n0u7l"]
 

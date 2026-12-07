@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://bovb63fkx5c6l"]
 
-[ext_resource type="Script" uid="uid://c62tq61fefdv4" path="res://dialogue/dialogueplayer.gd" id="1_5k5ui"]
+[ext_resource type="Script" path="res://dialogue/dialogueplayer.gd" id="1_5k5ui"]
 [ext_resource type="Texture2D" uid="uid://c0sc7u1yssld0" path="res://art/inventory_art/inventory-slot.png" id="1_ok5nf"]
 
 [node name="Dialogue" type="Control"]

@@ -1,7 +1,7 @@
 [gd_scene load_steps=18 format=3 uid="uid://dbf6mppatuiv"]
 
 [ext_resource type="Texture2D" uid="uid://d2o1i8d1hudpq" path="res://art/character/Mage-Red.png" id="1_l4b8u"]
-[ext_resource type="Script" uid="uid://cp2jwtr70cdgx" path="res://scence/npc.gd" id="1_woe0k"]
+[ext_resource type="Script" path="res://scence/npc.gd" id="1_woe0k"]
 [ext_resource type="PackedScene" uid="uid://bovb63fkx5c6l" path="res://dialogue/dialogue.tscn" id="3_sudh5"]
 [ext_resource type="PackedScene" uid="uid://bau5yh6meccdx" path="res://scence/npc_quest.tscn" id="4_a0g3w"]
 

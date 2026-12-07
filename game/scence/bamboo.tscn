@@ -1,7 +1,7 @@
 [gd_scene load_steps=7 format=3 uid="uid://bh0h7dfpw46o6"]
 
 [ext_resource type="Texture2D" uid="uid://bk3beo0btdiyn" path="res://art/environment/bamboo.png" id="1_bvl7u"]
-[ext_resource type="Script" uid="uid://bmqpgrrmu2cgf" path="res://scence/bamboo.gd" id="1_lph0q"]
+[ext_resource type="Script" path="res://scence/bamboo.gd" id="1_lph0q"]
 [ext_resource type="Resource" uid="uid://cqyg62vyf6ngu" path="res://inventory/items/bamboo.tres" id="2_04f7v"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_umlcv"]

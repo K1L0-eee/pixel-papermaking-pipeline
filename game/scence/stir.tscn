@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3 uid="uid://b58ep8pc6sgv0"]
 
-[ext_resource type="Script" uid="uid://s1p6tyvxwxve" path="res://scence/stir.gd" id="1_8y7wh"]
+[ext_resource type="Script" path="res://scence/stir.gd" id="1_8y7wh"]
 [ext_resource type="Texture2D" uid="uid://bduwgvwe3rfq7" path="res://art/environment/stir.png" id="1_sbv7b"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_7053j"]

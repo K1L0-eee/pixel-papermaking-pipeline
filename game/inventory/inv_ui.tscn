@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3 uid="uid://dox3vhl0niem8"]
 
-[ext_resource type="Script" uid="uid://de56v0l1yjwlr" path="res://inventory/inv_ui.gd" id="1_5ppvw"]
+[ext_resource type="Script" path="res://inventory/inv_ui.gd" id="1_5ppvw"]
 [ext_resource type="Texture2D" uid="uid://bhfj66qyr3at2" path="res://art/inventory_art/inventory-background.png" id="2_tcwtd"]
 [ext_resource type="PackedScene" uid="uid://bwmil2foevfkh" path="res://inventory/inv_ui_slot.tscn" id="3_3panx"]
 

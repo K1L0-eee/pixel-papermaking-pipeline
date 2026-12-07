@@ -1,7 +1,7 @@
 [gd_scene load_steps=11 format=3 uid="uid://dqg86rotu5w2c"]
 
 [ext_resource type="Texture2D" uid="uid://daw4ck3gcmas" path="res://art/environment/survivalgame-terrian-defult.png" id="1_3i85k"]
-[ext_resource type="Script" uid="uid://byltd74q3sqvl" path="res://scence/world_2.gd" id="1_jgobw"]
+[ext_resource type="Script" path="res://scence/world_2.gd" id="1_jgobw"]
 [ext_resource type="Texture2D" uid="uid://b1r2y8fm74ycu" path="res://art/environment/survivalgame-terrian-cliffs.png" id="2_h26bq"]
 [ext_resource type="Texture2D" uid="uid://botqq1505hiq5" path="res://art/environment/survivalgame-trees.png" id="3_bqd27"]
 [ext_resource type="Texture2D" uid="uid://b8vhl0fhbhtgl" path="res://art/environment/survivalgame-terrian-water.png" id="4_cmtco"]

@@ -1,6 +1,6 @@
 [gd_scene load_steps=9 format=3 uid="uid://cefgfjql5vkr"]
 
-[ext_resource type="Script" uid="uid://b78n4wx060fw3" path="res://scence/apple_collectable.gd" id="1_fem33"]
+[ext_resource type="Script" path="res://scence/apple_collectable.gd" id="1_fem33"]
 [ext_resource type="Texture2D" uid="uid://chi767np4clsx" path="res://art/environment/apple-icon.png" id="2_xquti"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cs2vn"]

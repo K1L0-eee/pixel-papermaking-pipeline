@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://cp23mn1qyip37" path="res://src/ui/main_theme.tres" id="1_mlxkd"]
 [ext_resource type="FontFile" uid="uid://chlncdpk1t5sr" path="res://src/ui/VonwaonBitmap-12px.ttf" id="1_u0cie"]
-[ext_resource type="Script" uid="uid://baf18rxjftpy2" path="res://src/ui/title_screen.gd" id="2_jrfq1"]
+[ext_resource type="Script" path="res://src/ui/title_screen.gd" id="2_jrfq1"]
 
 [sub_resource type="Animation" id="Animation_gfle3"]
 length = 0.001

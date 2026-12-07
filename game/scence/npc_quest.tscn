@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://bau5yh6meccdx"]
 
-[ext_resource type="Script" uid="uid://bmpxrjp7ctbha" path="res://scence/npc_quest.gd" id="1_4fd80"]
+[ext_resource type="Script" path="res://scence/npc_quest.gd" id="1_4fd80"]
 [ext_resource type="Texture2D" uid="uid://c0sc7u1yssld0" path="res://art/inventory_art/inventory-slot.png" id="1_d7k58"]
 
 [node name="npc_quest" type="Control"]
