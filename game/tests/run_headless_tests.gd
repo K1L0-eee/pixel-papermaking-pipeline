@@ -52,6 +52,7 @@ func _process(_delta: float) -> bool:
 	_run_case("test_full_papermaking_chain_and_signals", _test_full_papermaking_chain_and_signals)
 	_run_case("test_workstation_inventory_full_refunds_input", _test_workstation_inventory_full_refunds_input)
 	_run_case("test_dialogue_follows_active_speaker", _test_dialogue_follows_active_speaker)
+	_run_case("test_player_attack_hitbox_follows_direction", _test_player_attack_hitbox_follows_direction)
 
 	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -366,4 +367,34 @@ func _test_dialogue_follows_active_speaker() -> bool:
 	ok = ok and _assert_eq(dialogue._follow_target, npc, "line 3 ('工人') switches back to NPC")
 
 	world.queue_free()
+	return ok
+
+
+func _test_player_attack_hitbox_follows_direction() -> bool:
+	var player_scene := load("res://scence/player.tscn") as PackedScene
+	var player := player_scene.instantiate()
+	root.add_child(player)
+
+	var col := player.get_node_or_null("damageBox/CollisionShape2D") as CollisionShape2D
+	if not _assert_true(col != null, "player damageBox CollisionShape2D exists"):
+		player.queue_free()
+		return false
+
+	var ok := true
+	player.update_damage_box_direction(Vector2.RIGHT)
+	ok = ok and _assert_true(col.position.x > -4.0 and is_equal_approx(col.rotation, 0.0), "right attack positions hitbox right")
+
+	player.update_damage_box_direction(Vector2.LEFT)
+	ok = ok and _assert_true(col.position.x < -4.0 and is_equal_approx(absf(col.rotation), PI), "left attack positions hitbox left")
+
+	player.update_damage_box_direction(Vector2.UP)
+	ok = ok and _assert_true(col.position.y < -2.0 and is_equal_approx(col.rotation, -PI * 0.5), "up attack positions hitbox up")
+
+	player.update_damage_box_direction(Vector2.DOWN)
+	ok = ok and _assert_true(col.position.y > -2.0 and is_equal_approx(col.rotation, PI * 0.5), "down attack positions hitbox down")
+
+	player.update_damage_box_direction(Vector2(-1.0, -1.0))
+	ok = ok and _assert_true(col.position.x < -4.0 and col.position.y < -2.0, "diagonal NW attack positions hitbox upper-left")
+
+	player.queue_free()
 	return ok

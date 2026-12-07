@@ -3,6 +3,9 @@ extends CharacterBody2D
 signal item_collected(item_id: String, amount: int)
 signal stick_collected
 
+const ATTACK_ORIGIN := Vector2(-4.0, -2.0)
+const ATTACK_REACH := 9.0
+
 var speed = 100
 var player_state
 var is_attacking = false
@@ -14,7 +17,9 @@ var can_attack = true
 @onready var attack:AudioStreamPlayer = $attack
 func _ready():
 	add_to_group("player")
-	$AnimatedSprite2D.connect("animation_finished", _on_animated_sprite_2d_animation_finished)
+	if not $AnimatedSprite2D.animation_finished.is_connected(_on_animated_sprite_2d_animation_finished):
+		$AnimatedSprite2D.connect("animation_finished", _on_animated_sprite_2d_animation_finished)
+	update_damage_box_direction(last_direction)
 
 func _physics_process(delta: float) -> void:
 	var direction = Input.get_vector("left","right","up","down")
@@ -22,6 +27,7 @@ func _physics_process(delta: float) -> void:
 	# 更新最后方向（仅在非攻击状态时）
 	if not is_attacking and direction != Vector2.ZERO:
 		last_direction = direction
+		update_damage_box_direction(last_direction)
 	
 	if is_attacking:
 		velocity = Vector2.ZERO
@@ -83,10 +89,18 @@ func play_anim(dir):
 		elif dir.x < -0.5:                  # 左（W）
 			$AnimatedSprite2D.play("w_w-walk")
 
+func update_damage_box_direction(dir: Vector2) -> void:
+	if not has_node("damageBox/CollisionShape2D"):
+		return
+	var facing: Vector2 = dir.normalized() if dir != Vector2.ZERO else Vector2.DOWN
+	$damageBox/CollisionShape2D.position = ATTACK_ORIGIN + facing * ATTACK_REACH
+	$damageBox/CollisionShape2D.rotation = facing.angle()
+
 func _input(event):
 	if event.is_action_pressed("attack") and can_attack and not is_attacking:
 		is_attacking = true
 		can_attack = false
+		update_damage_box_direction(last_direction)
 		$damageBox/CollisionShape2D.disabled = false
 		await get_tree().create_timer(0.2).timeout  # 根据攻击动画时长调整
 		$damageBox/CollisionShape2D.disabled = true
