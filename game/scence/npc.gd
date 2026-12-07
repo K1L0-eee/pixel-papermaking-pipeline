@@ -56,16 +56,18 @@ func _process(delta):
 				
 	if Input.is_action_just_pressed("chat"):
 		print("chatting with npc")
-		$Dialogue.start()
 		is_roaming = false
 		is_chatting = true
 		$AnimatedSprite2D.play("idle")
+		_refresh_guide_text()
+		$Dialogue.start()
 	if Input.is_action_just_pressed("quest"):
 		print("quest has started")
-		$npc_quest.next_quest()
 		is_roaming = false
 		is_chatting = true
 		$AnimatedSprite2D.play("idle")
+		_refresh_guide_text()
+		$npc_quest.next_quest()
 		
 			
 func choose(array):
@@ -108,6 +110,7 @@ func _on_dialogue_dialogue_finished() -> void:
 func _on_npc_quest_quest_menu_closed() -> void:
 	is_chatting = false
 	is_roaming = true
+	_refresh_guide_text()
 
 
 func _on_player_stick_collected() -> void:
@@ -187,6 +190,7 @@ func _refresh_guide_text() -> void:
 			_guide_label.text = "已完成手工造纸！可按 [E] 继续体验工位，或按 [Q] 查看 NPC 任务"
 
 	if _overhead_hint != null:
+		_overhead_hint.visible = not is_chatting
 		if not has_talked_to_npc:
 			_overhead_hint.text = "! 按 [C] 对话"
 			_overhead_hint.add_theme_color_override("font_color", Color(1.0, 0.92, 0.45, 1.0))

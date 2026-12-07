@@ -51,6 +51,7 @@ func _process(_delta: float) -> bool:
 	_run_case("test_quest_completion_handles_overshoot_defect5", _test_quest_completion_handles_overshoot_defect5)
 	_run_case("test_full_papermaking_chain_and_signals", _test_full_papermaking_chain_and_signals)
 	_run_case("test_workstation_inventory_full_refunds_input", _test_workstation_inventory_full_refunds_input)
+	_run_case("test_dialogue_follows_active_speaker", _test_dialogue_follows_active_speaker)
 
 	print("=== Godot Headless Summary: %d passed, %d failed ===" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -330,6 +331,39 @@ func _test_workstation_inventory_full_refunds_input() -> bool:
 	ok = ok and _assert_true(failed_reasons.has("inventory_full"), "emits inventory_full")
 	ok = ok and _assert_eq(player.inv.get_item_count("mat_fiber"), 2, "consumed fiber refunded back to 2")
 	ok = ok and _assert_eq(player.inv.get_item_count("mat_paste"), 0, "no paste created")
+
+	world.queue_free()
+	return ok
+
+
+func _test_dialogue_follows_active_speaker() -> bool:
+	var world_scene := load("res://scence/world.tscn") as PackedScene
+	var world := world_scene.instantiate()
+	root.add_child(world)
+
+	var npc := world.get_node_or_null("npc") as Node2D
+	var player := world.get_node_or_null("player") as Node2D
+	var dialogue := npc.get_node_or_null("Dialogue") if npc != null else null
+	if not _assert_true(npc != null and player != null and dialogue != null, "npc, player, dialogue exist"):
+		world.queue_free()
+		return false
+
+	dialogue.start()
+	var bubble := dialogue.get_node("NinePatchRect") as Control
+	var ok := _assert_true(dialogue.d_active, "dialogue started")
+	ok = ok and _assert_eq(dialogue._follow_target, npc, "line 0 ('工人') targets NPC")
+	ok = ok and _assert_true(bubble.global_position.is_equal_approx(npc.global_position + dialogue._bubble_offset), "bubble sits above NPC")
+
+	dialogue.next_script()
+	dialogue.next_script()
+	ok = ok and _assert_eq(dialogue._follow_target, player, "line 2 ('苏锦') targets player")
+
+	player.global_position += Vector2(120.0, 45.0)
+	dialogue._update_bubble_position()
+	ok = ok and _assert_true(bubble.global_position.is_equal_approx(player.global_position + dialogue._bubble_offset), "bubble tracks player movement")
+
+	dialogue.next_script()
+	ok = ok and _assert_eq(dialogue._follow_target, npc, "line 3 ('工人') switches back to NPC")
 
 	world.queue_free()
 	return ok
